@@ -54,14 +54,18 @@ export async function getRandomBooks(genres: string[]): Promise<Book[]> {
         return [];
     }
 
-    const randomGenre = genres[Math.floor(Math.random() * genres.length)] || 'fiction';
-    const query = `subject:${randomGenre}`;
+    if (genres.length === 0) {
+        genres = ['fiction']; // Fallback to a default genre
+    }
+
+    // Create a query that searches for books in any of the specified genres
+    const query = genres.map(g => `subject:"${g}"`).join(' OR ');
 
     try {
         const response = await fetch(
-        `${BASE_URL}/volumes?q=${encodeURIComponent(
-            query
-        )}&key=${API_KEY}&maxResults=40&orderBy=relevance&printType=books`
+            `${BASE_URL}/volumes?q=${encodeURIComponent(
+                query
+            )}&key=${API_KEY}&maxResults=40&orderBy=relevance&printType=books`
         );
         if (!response.ok) {
             console.error('Google Books API request failed:', response.statusText);
@@ -70,8 +74,8 @@ export async function getRandomBooks(genres: string[]): Promise<Book[]> {
         const data = await response.json();
         const books = data.items ? data.items.map(transformBookData) : [];
         
-        // Shuffle and return a subset
-        return books.sort(() => 0.5 - Math.random()).slice(0, 10);
+        // Shuffle the results to provide variety
+        return books.sort(() => 0.5 - Math.random());
 
     } catch (error) {
         console.error('Error fetching random books from Google Books API:', error);

@@ -7,37 +7,57 @@ import { Flame } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Skeleton } from '../ui/skeleton';
 import BookCard from './BookCard';
+import { Button } from '../ui/button';
 
 const DiscoveryQueue = () => {
-  const { addLikedBook, profile } = useBookContext();
+  const { addLikedBook, profile, allGenres } = useBookContext();
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [key, setKey] = useState(Date.now());
+  const [seenBookIds, setSeenBookIds] = useState<Set<string>>(new Set());
+  const [isOutOfBooks, setIsOutOfBooks] = useState(false);
 
-  const fetchRecommendations = useCallback(async () => {
-    if (!profile) return; // Don't fetch if profile is not loaded
+  const fetchRecommendations = useCallback(async (useAllGenres = false) => {
+    if (!profile) return;
 
     setIsLoading(true);
+    setIsOutOfBooks(false);
     try {
-      const recommendedBooks = await getRandomBooks(profile.preferredGenres);
-      setBooks(recommendedBooks);
+      const genresToFetch = useAllGenres ? allGenres : profile.preferredGenres;
+      let recommendedBooks = await getRandomBooks(genresToFetch);
+      
+      // Filter out books that have already been seen in this session
+      const newBooks = recommendedBooks.filter(book => !seenBookIds.has(book.id));
+      
+      if (newBooks.length === 0) {
+        // If we still get no new books after fetching, we are out of options
+        setIsOutOfBooks(true);
+        setBooks([]);
+      } else {
+        setBooks(newBooks);
+      }
+
     } catch (error) {
       console.error("Failed to fetch books:", error);
       setBooks([]);
     } finally {
       setIsLoading(false);
     }
-  }, [profile]); // Depend on the whole profile object
+  }, [profile, seenBookIds, allGenres]);
 
   useEffect(() => {
-    fetchRecommendations();
-  }, [fetchRecommendations, key]);
+    if (profile) {
+      fetchRecommendations();
+    }
+  }, [profile, fetchRecommendations]);
 
 
   const handleSwipe = (book: Book, direction: 'left' | 'right') => {
     if (direction === 'right') {
       addLikedBook(book);
     }
+    // Add to seen books for this session
+    setSeenBookIds(prev => new Set(prev).add(book.id));
+    // Remove from the current queue
     setBooks((prev) => prev.filter((b) => b.id !== book.id));
   };
   
@@ -66,15 +86,40 @@ const DiscoveryQueue = () => {
           <div className="flex h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-card p-8 text-center">
             <Flame className="mb-4 h-16 w-16 text-muted-foreground" />
             <h3 className="font-headline text-2xl font-bold">All Caught Up!</h3>
-            <p className="mb-6 text-muted-foreground">
-              You've seen all recommendations for now.
-            </p>
-            <button
-              onClick={() => setKey(Date.now())}
-              className="mt-4 rounded-full bg-primary px-6 py-2 text-primary-foreground"
-            >
-              Get New Recommendations
-            </button>
+            {isOutOfBooks ? (
+               <>
+                <p className="mb-6 text-muted-foreground">
+                  You've seen all recommendations for your preferred genres.
+                </p>
+                <div className="flex flex-col gap-4">
+                   <Button
+                    onClick={() => fetchRecommendations(true)}
+                    className="w-full"
+                  >
+                    Widen Search to All Genres
+                  </Button>
+                  <Button
+                    onClick={() => fetchRecommendations()}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    Refresh My Genres
+                  </Button>
+                </div>
+               </>
+            ) : (
+              <>
+                <p className="mb-6 text-muted-foreground">
+                  You've seen all recommendations for now.
+                </p>
+                <Button
+                  onClick={() => fetchRecommendations()}
+                  className="mt-4 rounded-full px-6 py-2"
+                >
+                  Get New Recommendations
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>
