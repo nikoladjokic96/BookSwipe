@@ -18,10 +18,11 @@ export default function Login() {
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   useEffect(() => {
-    if (!isUserLoading && user) {
+    // Only redirect if we are NOT in the middle of a sign-in attempt.
+    if (!isUserLoading && user && !isSigningIn) {
       router.push('/discover');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, isSigningIn]);
 
   const signIn = async () => {
     if (!auth || !firestore) return;
@@ -41,7 +42,7 @@ export default function Login() {
         },
         { merge: true }
       );
-      // The useEffect will handle the redirect
+      // The useEffect will handle the redirect after isSigningIn is set to false.
     } catch (error: any) {
       if (error.code !== 'auth/popup-closed-by-user') {
         console.error('Error during sign-in:', error);
@@ -51,7 +52,7 @@ export default function Login() {
     }
   };
 
-  if (isUserLoading || user) {
+  if (isUserLoading || (user && !isSigningIn)) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <LoaderCircle className="h-12 w-12 animate-spin text-primary" />
