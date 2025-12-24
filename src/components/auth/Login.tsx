@@ -7,7 +7,8 @@ import { useUser, useFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 import { LoaderCircle } from 'lucide-react';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import type { UserProfile } from '@/lib/types';
 
 const provider = new GoogleAuthProvider();
 
@@ -29,17 +30,28 @@ export default function Login() {
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
+      
       const userRef = doc(firestore, 'users', user.uid);
-      await setDoc(
-        userRef,
-        {
+      const userDoc = await getDoc(userRef);
+
+      // Only create documents if the user document doesn't already exist.
+      if (!userDoc.exists()) {
+        await setDoc(userRef, {
           id: user.uid,
           email: user.email,
-          name: user.displayName,
-          age: null,
-        },
-        { merge: true }
-      );
+          name: user.displayName || 'New User',
+        }, { merge: true });
+
+        const profileRef = doc(firestore, 'users', user.uid, 'profile', user.uid);
+        const defaultProfile: UserProfile = {
+          name: user.displayName || 'New User',
+          age: 18,
+          preferredGenres: ['Science Fiction', 'Mystery'],
+          favoriteAuthors: 'Elara Vance',
+          interests: 'space exploration, ancient mysteries, AI philosophy',
+        };
+        await setDoc(profileRef, defaultProfile);
+      }
     } catch (error: any) {
       if (error.code !== 'auth/popup-closed-by-user') {
         console.error('Error during sign-in:', error);

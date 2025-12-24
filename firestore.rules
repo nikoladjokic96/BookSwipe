@@ -89,9 +89,11 @@ service cloud.firestore {
     /**
      * Validates the schema for a UserProfile document on create.
      */
-    function hasValidCreateDataForProfile() {
+    function hasValidCreateDataForProfile(userId, profileId) {
       let data = request.resource.data;
-      return data.name is string &&
+      return isOwner(userId) && 
+             profileId == userId &&
+             data.name is string &&
              data.age is number &&
              data.preferredGenres is list &&
              data.interests is string;
@@ -152,7 +154,7 @@ service cloud.firestore {
        */
       match /profile/{profileId} {
         allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId) && hasValidCreateDataForProfile();
+        allow create: if hasValidCreateDataForProfile(userId, profileId);
         allow update: if isExistingOwner(userId) && hasValidUpdateDataForProfile();
         allow delete: if isExistingOwner(userId);
       }

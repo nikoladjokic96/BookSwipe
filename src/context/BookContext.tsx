@@ -1,7 +1,7 @@
 'use client';
 
 import type { Book, UserProfile } from '@/lib/types';
-import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useState } from 'react';
 import { useCollection, useDoc, useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { doc, collection, setDoc, deleteDoc } from 'firebase/firestore';
 
@@ -27,7 +27,6 @@ const BookContext = createContext<BookContextType | undefined>(undefined);
 export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   
   const userProfileRef = useMemoFirebase(() => 
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
@@ -40,31 +39,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     firestore && user ? collection(firestore, 'users', user.uid, 'library') : null,
     [firestore, user]
   );
-  const { data: likedBooks } = useCollection<Book>(libraryColRef);
-  
-  useEffect(() => {
-    if (!isProfileLoading) {
-      setIsInitialLoad(false);
-    }
-    
-    if (isUserLoading || isInitialLoad) {
-      return;
-    }
-
-    if (user && profile === null) {
-      const defaultProfile: UserProfile = {
-          name: user.displayName || 'New User',
-          age: 18,
-          preferredGenres: ['Science Fiction', 'Mystery'],
-          favoriteAuthors: 'Elara Vance',
-          interests: 'space exploration, ancient mysteries, AI philosophy',
-      };
-      if (userProfileRef) {
-        setDoc(userProfileRef, defaultProfile, { merge: true });
-      }
-    }
-  }, [user, profile, isUserLoading, isProfileLoading, userProfileRef, isInitialLoad]);
-
+  const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
 
   const setProfile = (newProfileData: UserProfile) => {
     if (userProfileRef) {
@@ -86,10 +61,10 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     }
   };
   
-  const isLoading = isUserLoading || isInitialLoad;
+  const isLoading = isUserLoading || isProfileLoading || isLibraryLoading;
 
   const value = {
-    profile,
+    profile: profile || null,
     setProfile,
     likedBooks: likedBooks || [],
     addLikedBook,
