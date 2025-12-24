@@ -71,7 +71,6 @@ export default function ProfileForm() {
   }, [profile, form]);
 
   function onSubmit(data: ProfileFormValues) {
-    // The setProfile function will merge this with existing data in Firestore
     setProfile(data as UserProfile);
     toast({
       title: 'Profile Updated',
