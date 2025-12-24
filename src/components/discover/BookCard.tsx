@@ -93,72 +93,47 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         className="absolute inset-0 cursor-grab touch-none"
         style={dynamicStyle}
       >
-        <div className="relative h-full w-full select-none shadow-2xl rounded-lg">
-          {/* Book Structure */}
-          <div className="relative h-full w-full rounded-md bg-white">
-            {/* Pages */}
-            <div className="absolute bottom-0 left-[18px] right-0 h-[30px] bg-white rounded-br-md">
-                 <div className="h-full w-full border-t border-gray-300" style={{
-                    backgroundImage: 'linear-gradient(to bottom, #ddd, #ddd 1px, transparent 1px, transparent 100%)',
-                    backgroundSize: '100% 4px',
-                 }}/>
-            </div>
-             <div className="absolute bottom-[30px] left-0 h-[15px] w-[18px] bg-transparent" style={{
-                borderBottom: '1px solid #ccc',
-             }}>
-                <div className="h-full w-full rounded-br-full bg-white" />
-            </div>
-            
-            {/* Spine */}
-            <div className="absolute left-0 top-0 h-full w-[24px] rounded-l-md" style={{
-                background: 'linear-gradient(to right, #ccc, #eee)'
-            }}/>
-            <div className="absolute bottom-0 left-0 h-[30px] w-[18px] rounded-bl-lg bg-white" style={{
-                borderTop: '1px solid #ccc',
-                boxShadow: '0 -10px 15px -10px rgba(0,0,0,0.1) inset'
-            }}/>
-
-            {/* Cover */}
-            <div className="absolute left-[18px] top-0 right-0 bottom-[30px] overflow-hidden rounded-tr-md">
-                {coverImage ? (
-                    <Image
-                    src={coverImage}
-                    alt={`Cover of ${book.title}`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-fill"
-                    priority={isTop}
-                    />
-                ) : (
-                    <div
-                    className="flex h-full w-full items-center justify-center p-4"
-                    style={{ backgroundColor: placeholderColor }}
-                    >
-                    <span className="text-center font-bold text-white drop-shadow-lg">
-                        {book.title}
-                    </span>
-                    </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute bottom-0 left-0 p-6 text-primary-foreground">
-                    <h3 className="font-headline text-3xl font-bold drop-shadow-lg">
+        <div className="relative h-full w-full select-none rounded-lg shadow-lg">
+          {/* Cover */}
+          <div className="relative h-full w-full overflow-hidden rounded-lg bg-card">
+            {coverImage ? (
+                <Image
+                src={coverImage}
+                alt={`Cover of ${book.title}`}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="object-cover"
+                priority={isTop}
+                />
+            ) : (
+                <div
+                className="flex h-full w-full items-center justify-center p-4"
+                style={{ backgroundColor: placeholderColor }}
+                >
+                <span className="text-center font-bold text-white drop-shadow-lg">
                     {book.title}
-                    </h3>
-                    <p className="text-lg drop-shadow-md">{book.author}</p>
+                </span>
                 </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="absolute bottom-0 left-0 p-6 text-primary-foreground">
+                <h3 className="font-headline text-3xl font-bold drop-shadow-lg">
+                {book.title}
+                </h3>
+                <p className="text-lg drop-shadow-md">{book.author}</p>
             </div>
           </div>
           
 
           {/* Swipe Indicators */}
           <div
-            className="absolute left-8 top-8 -rotate-[15deg] rounded-lg border-4 border-red-500 p-2 opacity-0"
+            className="absolute left-8 top-8 -rotate-[15deg] rounded-lg border-4 border-red-500 bg-white/50 p-2 opacity-0 backdrop-blur-sm"
             style={{ opacity: position.x < -10 ? opacity : 0, zIndex: 10 }}
           >
             <X className="h-12 w-12 text-red-500" strokeWidth={4} />
           </div>
           <div
-            className="absolute right-8 top-8 rotate-[15deg] rounded-lg border-4 border-green-400 p-2 opacity-0"
+            className="absolute right-8 top-8 rotate-[15deg] rounded-lg border-4 border-green-400 bg-white/50 p-2 opacity-0 backdrop-blur-sm"
             style={{ opacity: position.x > 10 ? opacity : 0, zIndex: 10 }}
           >
             <Heart className="h-12 w-12 text-green-400" strokeWidth={4} />
