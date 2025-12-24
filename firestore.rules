@@ -200,3 +200,4 @@ service cloud.firestore {
   }
 }
 // Force backend redeployment to enable Google Auth.
+// This is a comment to trigger redeployment.
