@@ -66,7 +66,7 @@ const LibraryList = () => {
                   className="group cursor-pointer overflow-hidden rounded-lg shadow-md transition-shadow duration-300 hover:shadow-xl"
                   onClick={() => setSelectedBook(book)}
                 >
-                  <CardContent className="p-0">
+                  <CardContent className="relative p-0">
                     {coverImage ? (
                       <Image
                         src={coverImage}
@@ -88,7 +88,7 @@ const LibraryList = () => {
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                    <div className="absolute bottom-0 left-0 p-2 text-white">
+                    <div className="absolute bottom-0 left-0 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100">
                       <h3 className="line-clamp-2 font-bold text-sm">{book.title}</h3>
                       <p className="line-clamp-1 text-xs">{book.author}</p>
                     </div>
