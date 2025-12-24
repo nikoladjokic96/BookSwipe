@@ -2,9 +2,10 @@
 
 import type { Book } from '@/lib/types';
 import Image from 'next/image';
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { X, Heart } from 'lucide-react';
 import BookDetailsSheet from './BookDetailsSheet';
+import { generateColorFromText } from '@/lib/utils';
 
 interface BookCardProps {
   book: Book;
@@ -23,6 +24,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
   const startPos = useRef({ x: 0, y: 0 });
 
   const coverImage = book.coverImageUrl;
+  const placeholderColor = useMemo(() => generateColorFromText(book.title), [book.title]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!isTop) return;
@@ -97,8 +99,8 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
               priority={isTop}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-secondary">
-              <span className="p-4 text-center text-secondary-foreground">{book.title}</span>
+            <div className="flex h-full w-full items-center justify-center" style={{ backgroundColor: placeholderColor }}>
+              <span className="p-4 text-center font-bold text-white drop-shadow-lg">{book.title}</span>
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

@@ -11,6 +11,8 @@ import { Badge } from '../ui/badge';
 import { useBookContext } from '@/context/BookContext';
 import { Button } from '../ui/button';
 import { Heart } from 'lucide-react';
+import { generateColorFromText } from '@/lib/utils';
+import { useMemo } from 'react';
 
 interface BookDetailsSheetProps {
   book: Book;
@@ -21,6 +23,7 @@ interface BookDetailsSheetProps {
 const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps) => {
   const { addLikedBook } = useBookContext();
   const coverImage = book.coverImageUrl;
+  const placeholderColor = useMemo(() => generateColorFromText(book.title), [book.title]);
 
   const handleAddToLibrary = () => {
     addLikedBook(book);
@@ -40,8 +43,8 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
                 className="object-contain"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-secondary">
-                <span className="p-4 text-center text-secondary-foreground">{book.title}</span>
+              <div className="flex h-full w-full items-center justify-center" style={{ backgroundColor: placeholderColor }}>
+                <span className="p-4 text-center font-bold text-white drop-shadow-lg">{book.title}</span>
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />

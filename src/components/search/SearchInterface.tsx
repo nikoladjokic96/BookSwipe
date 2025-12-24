@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import { searchGoogleBooks } from '@/lib/google-books-api';
 import Image from 'next/image';
@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui
 import { Search, LoaderCircle } from 'lucide-react';
 import type { Book } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
+import { generateColorFromText } from '@/lib/utils';
 
 const SearchInterface = () => {
   const [query, setQuery] = useState('');
@@ -59,7 +60,7 @@ const SearchInterface = () => {
             return (
               <Card key={book.id} className="flex overflow-hidden">
                 {coverImage ? (
-                  <div className="relative w-1/3 flex-shrink-0 bg-secondary">
+                  <div className="relative w-1/3 flex-shrink-0">
                     <Image
                       src={coverImage}
                       alt={`Cover of ${book.title}`}
@@ -68,15 +69,18 @@ const SearchInterface = () => {
                     />
                   </div>
                 ) : (
-                   <div className="flex w-1/3 flex-shrink-0 items-center justify-center bg-secondary p-2">
-                    <span className="text-center text-xs text-secondary-foreground">{book.title}</span>
+                   <div 
+                      className="flex w-1/3 flex-shrink-0 items-center justify-center p-2"
+                      style={{ backgroundColor: generateColorFromText(book.title) }}
+                    >
+                    <span className="text-center text-xs font-bold text-white drop-shadow-lg">{book.title}</span>
                   </div>
                 )}
                 <div className="flex flex-col">
                   <CardHeader>
                     <CardTitle className='font-headline text-xl'>{book.title}</CardTitle>
                     <CardDescription>{book.author}</CardDescription>
-  </CardHeader>
+                  </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-3">{book.summary}</p>
                   </CardContent>

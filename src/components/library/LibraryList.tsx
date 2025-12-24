@@ -5,9 +5,10 @@ import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '../ui/button';
 import { BookOpen, Library, LoaderCircle, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import BookDetailsSheet from '../discover/BookDetailsSheet';
 import { Book } from '@/lib/types';
+import { generateColorFromText } from '@/lib/utils';
 
 const LibraryList = () => {
   const { likedBooks, removeLikedBook, isLoading } = useBookContext();
@@ -44,7 +45,7 @@ const LibraryList = () => {
         {likedBooks.map((book) => {
           const coverImage = book.coverImageUrl;
           return (
-            <Card key={book.id} className="group relative overflow-hidden bg-secondary">
+            <Card key={book.id} className="group relative overflow-hidden">
               <CardContent className="p-0">
                 {coverImage ? (
                   <Image
@@ -55,8 +56,11 @@ const LibraryList = () => {
                     className="aspect-[2/3] w-full object-contain"
                   />
                 ) : (
-                   <div className="flex aspect-[2/3] w-full items-center justify-center bg-secondary p-2">
-                    <span className="text-center text-sm text-secondary-foreground">{book.title}</span>
+                   <div 
+                      className="flex aspect-[2/3] w-full items-center justify-center p-2"
+                      style={{ backgroundColor: generateColorFromText(book.title) }}
+                    >
+                    <span className="text-center text-sm font-bold text-white drop-shadow-lg">{book.title}</span>
                   </div>
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70 p-2 opacity-0 transition-opacity group-hover:opacity-100">
