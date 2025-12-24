@@ -47,7 +47,6 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     if (userProfileRef) {
         const dataToSave = {
             ...newProfileData,
-            age: newProfileData.age ?? profile?.age ?? null,
         }
         setDocumentNonBlocking(userProfileRef, dataToSave, { merge: true });
     }
@@ -68,8 +67,10 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    if (!isUserLoading && user && !profile && !isProfileLoading) {
-        // create a default profile if one doesn't exist
+    // This condition is critical. It ensures we only create a default profile
+    // AFTER we have confirmed the user is loaded, the profile has FINISHED loading,
+    // and the result of that load is that the profile is null (doesn't exist).
+    if (!isUserLoading && user && !isProfileLoading && !profile) {
         const defaultProfile: UserProfile = {
             name: user.displayName || 'New User',
             age: null,
@@ -79,7 +80,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
         };
         setProfile(defaultProfile);
     }
-  }, [isUserLoading, user, profile, isProfileLoading]);
+  }, [isUserLoading, user, isProfileLoading, profile]);
 
 
   const value = {
