@@ -3,7 +3,7 @@
 import type { Book, UserProfile } from '@/lib/types';
 import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { useCollection, useDoc, useFirebase, useUser, useMemoFirebase } from '@/firebase';
-import { doc, collection, setDoc } from 'firebase/firestore';
+import { doc, collection, setDoc, deleteDoc } from 'firebase/firestore';
 
 const allGenres = [
   "Fiction", "Fantasy", "Science Fiction", "Mystery", "Thriller", "Horror", "Romance", 
@@ -27,6 +27,7 @@ const BookContext = createContext<BookContextType | undefined>(undefined);
 export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   
   const userProfileRef = useMemoFirebase(() => 
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
@@ -42,7 +43,11 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { data: likedBooks } = useCollection<Book>(libraryColRef);
   
   useEffect(() => {
-    if (isUserLoading || isProfileLoading) {
+    if (!isProfileLoading) {
+      setIsInitialLoad(false);
+    }
+    
+    if (isUserLoading || isInitialLoad) {
       return;
     }
 
@@ -55,16 +60,14 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
           interests: 'space exploration, ancient mysteries, AI philosophy',
       };
       if (userProfileRef) {
-        // Use setDoc with merge to prevent overwriting existing data during race conditions
         setDoc(userProfileRef, defaultProfile, { merge: true });
       }
     }
-  }, [user, profile, isUserLoading, isProfileLoading, userProfileRef]);
+  }, [user, profile, isUserLoading, isProfileLoading, userProfileRef, isInitialLoad]);
 
 
   const setProfile = (newProfileData: UserProfile) => {
     if (userProfileRef) {
-        // Always merge data to prevent accidental overwrites
         setDoc(userProfileRef, newProfileData, { merge: true });
     }
   };
@@ -79,11 +82,11 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const removeLikedBook = (bookId: string) => {
     if (firestore && user) {
         const bookRef = doc(firestore, 'users', user.uid, 'library', bookId);
-        doc(bookRef).delete();
+        deleteDoc(bookRef);
     }
   };
   
-  const isLoading = isUserLoading || isProfileLoading;
+  const isLoading = isUserLoading || isInitialLoad;
 
   const value = {
     profile,

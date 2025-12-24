@@ -70,13 +70,7 @@ export default function ProfileForm() {
 
   useEffect(() => {
     if (profile) {
-      form.reset({
-        name: profile.name || user?.displayName || '',
-        age: profile.age || 18,
-        favoriteAuthors: profile.favoriteAuthors || '',
-        interests: profile.interests || '',
-        preferredGenres: profile.preferredGenres || [],
-      });
+      form.reset(profile);
     } else if (user) {
         form.reset({
             ...form.getValues(),
