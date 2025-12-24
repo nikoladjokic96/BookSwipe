@@ -26,19 +26,7 @@ export default function Login() {
 
   const signIn = async () => {
     try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      
-      // Create user document in Firestore
-      if (user && firestore) {
-        const userRef = doc(firestore, 'users', user.uid);
-        await setDoc(userRef, {
-            id: user.uid,
-            name: user.displayName,
-            email: user.email,
-        }, { merge: true });
-      }
-
+      await signInWithPopup(auth, provider);
     } catch (error) {
       console.error('Error during sign-in:', error);
     }
