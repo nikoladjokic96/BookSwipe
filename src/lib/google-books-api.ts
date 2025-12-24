@@ -5,7 +5,10 @@ const BASE_URL = 'https://www.googleapis.com/books/v1';
 
 function transformBookData(item: any): Book {
   const volumeInfo = item.volumeInfo;
-  const coverImageUrl = volumeInfo.imageLinks?.thumbnail || volumeInfo.imageLinks?.smallThumbnail;
+  
+  // Prioritize higher resolution images if available
+  const imageLinks = volumeInfo.imageLinks;
+  const coverImageUrl = imageLinks?.medium || imageLinks?.large || imageLinks?.thumbnail || imageLinks?.smallThumbnail;
 
   return {
     id: item.id,
