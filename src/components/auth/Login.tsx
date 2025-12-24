@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { useAuth, useUser } from '@/firebase';
+import { useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 import { LoaderCircle } from 'lucide-react';
@@ -13,8 +13,7 @@ import { useFirebase } from '@/firebase/provider';
 const provider = new GoogleAuthProvider();
 
 export default function Login() {
-  const auth = useAuth();
-  const { firestore } = useFirebase();
+  const { auth, firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
@@ -25,10 +24,26 @@ export default function Login() {
   }, [user, isUserLoading, router]);
 
   const signIn = async () => {
+    if (!auth || !firestore) return;
     try {
-      await signInWithPopup(auth, provider);
-    } catch (error) {
-      console.error('Error during sign-in:', error);
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      // Create user document in Firestore
+      const userRef = doc(firestore, 'users', user.uid);
+      await setDoc(
+        userRef,
+        {
+          id: user.uid,
+          email: user.email,
+          name: user.displayName,
+          age: null,
+        },
+        { merge: true }
+      );
+    } catch (error: any) {
+      if (error.code !== 'auth/popup-closed-by-user') {
+        console.error('Error during sign-in:', error);
+      }
     }
   };
 
