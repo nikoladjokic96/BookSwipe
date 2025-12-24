@@ -72,7 +72,7 @@ export default function ProfileForm() {
     if (profile) {
       form.reset(profile);
     }
-  }, [profile, form]);
+  }, [profile, form.reset]);
 
   function onSubmit(data: ProfileFormValues) {
     setProfile(data as UserProfile);
