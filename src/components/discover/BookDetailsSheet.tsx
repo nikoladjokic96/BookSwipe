@@ -1,0 +1,73 @@
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
+import type { Book } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
+import { Badge } from '../ui/badge';
+import { useBookContext } from '@/context/BookContext';
+import { Button } from '../ui/button';
+import { Heart } from 'lucide-react';
+
+interface BookDetailsSheetProps {
+  book: Book;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+}
+
+const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps) => {
+  const { addLikedBook } = useBookContext();
+  const coverImage = PlaceHolderImages.find((img) => img.id === book.coverImageId);
+
+  return (
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl">
+        <div className="mx-auto flex h-full max-w-md flex-col overflow-y-auto">
+          <div className="relative -mx-6 h-64">
+            {coverImage && (
+              <Image
+                src={coverImage.imageUrl}
+                alt={coverImage.description}
+                fill
+                className="object-cover"
+                data-ai-hint={coverImage.imageHint}
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+          </div>
+          <SheetHeader className="text-left">
+            <SheetTitle className="font-headline text-3xl">{book.title}</SheetTitle>
+            <SheetDescription className="text-lg">{book.author}</SheetDescription>
+          </SheetHeader>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {book.genres.map((genre) => (
+              <Badge key={genre} variant="secondary">
+                {genre}
+              </Badge>
+            ))}
+          </div>
+          <p className="mt-4 flex-1 text-muted-foreground">{book.summary}</p>
+          <div className="sticky bottom-0 bg-background py-4">
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                addLikedBook(book);
+                onOpenChange(false);
+              }}
+            >
+              <Heart className="mr-2 h-5 w-5" />
+              Add to Library
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+export default BookDetailsSheet;

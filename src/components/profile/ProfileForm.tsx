@@ -1,0 +1,173 @@
+'use client';
+
+import { useBookContext } from '@/context/BookContext';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '../ui/checkbox';
+import { toast } from '@/hooks/use-toast';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
+
+const profileFormSchema = z.object({
+  name: z.string().min(2, {
+    message: 'Name must be at least 2 characters.',
+  }),
+  favoriteAuthors: z.string().optional(),
+  interests: z.string().min(10, {
+    message: 'Please describe your interests in at least 10 characters.',
+  }),
+  preferredGenres: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: 'You have to select at least one genre.',
+  }),
+});
+
+type ProfileFormValues = z.infer<typeof profileFormSchema>;
+
+export default function ProfileForm() {
+  const { profile, setProfile, allGenres } = useBookContext();
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+        name: profile.name,
+        favoriteAuthors: profile.favoriteAuthors,
+        interests: profile.interests,
+        preferredGenres: profile.preferredGenres,
+    },
+    mode: 'onChange',
+  });
+
+  function onSubmit(data: ProfileFormValues) {
+    setProfile({ ...profile, ...data });
+    toast({
+      title: 'Profile Updated',
+      description: 'Your recommendations will be updated.',
+    });
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Personal Information</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Your Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="favoriteAuthors"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Favorite Authors</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., J.R.R. Tolkien, Jane Austen" {...field} />
+                  </FormControl>
+                   <FormDescription>
+                    Separate authors by commas.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="interests"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Interests & Hobbies</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Tell us about what you love. e.g., 'I enjoy hiking, history documentaries, and sci-fi movies.'"
+                      className="resize-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="preferredGenres"
+              render={() => (
+                <FormItem>
+                  <div className="mb-4">
+                    <FormLabel>Preferred Genres</FormLabel>
+                    <FormDescription>
+                      Select the genres you enjoy the most.
+                    </FormDescription>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                  {allGenres.map((item) => (
+                    <FormField
+                      key={item}
+                      control={form.control}
+                      name="preferredGenres"
+                      render={({ field }) => {
+                        return (
+                          <FormItem
+                            key={item}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value?.includes(item)}
+                                onCheckedChange={(checked) => {
+                                  return checked
+                                    ? field.onChange([...field.value, item])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                          (value) => value !== item
+                                        )
+                                      );
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              {item}
+                            </FormLabel>
+                          </FormItem>
+                        );
+                      }}
+                    />
+                  ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+          <CardFooter>
+            <Button type="submit">Update Profile</Button>
+          </CardFooter>
+        </Card>
+      </form>
+    </Form>
+  );
+}

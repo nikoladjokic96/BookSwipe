@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "welcome-hero",
+      "description": "A cozy library with warm lighting",
+      "imageUrl": "https://images.unsplash.com/photo-1752035197023-d6c5550e2244?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y296eSUyMGxpYnJhcnl8ZW58MHx8fHwxNzY2NTY1MjkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cozy library"
+    },
+    {
+      "id": "cover-1",
+      "description": "Book cover for 'The Starlight Navigator'",
+      "imageUrl": "https://images.unsplash.com/photo-1467685790346-20bfe73a81f0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxnYWxheHklMjBzdGFyc3xlbnwwfHx8fDE3NjY1MTY4NTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "galaxy stars"
+    },
+    {
+      "id": "cover-2",
+      "description": "Book cover for 'Echoes of the Forgotten'",
+      "imageUrl": "https://images.unsplash.com/photo-1573540374799-d527e9ee392b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhbmNpZW50JTIwcnVpbnN8ZW58MHx8fHwxNzY2NDgyNTI1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ancient ruins"
+    },
+    {
+      "id": "cover-3",
+      "description": "Book cover for 'The Crimson Alchemist'",
+      "imageUrl": "https://images.unsplash.com/photo-1753539237509-793247fe95d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhbGNoZW15JTIwbGFifGVufDB8fHx8MTc2NjU0MTQ4NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "alchemy lab"
+    },
+    {
+      "id": "cover-4",
+      "description": "Book cover for 'Cybernetic Dreams'",
+      "imageUrl": "https://images.unsplash.com/photo-1536768139911-e290a59011e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZnV0dXJpc3RpYyUyMGNpdHl8ZW58MHx8fHwxNzY2NDgxNjkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "futuristic city"
+    },
+    {
+      "id": "cover-5",
+      "description": "Book cover for 'A Whisper in the Woods'",
+      "imageUrl": "https://images.unsplash.com/photo-1505028106030-e07ea1bd80c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxlbmNoYW50ZWQlMjBmb3Jlc3R8ZW58MHx8fHwxNzY2NTQxNDg2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "enchanted forest"
+    },
+    {
+      "id": "cover-6",
+      "description": "Book cover for 'The Last Voyage'",
+      "imageUrl": "https://images.unsplash.com/photo-1515593761628-37c272a009f9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8b2xkJTIwc2hpcHxlbnwwfHx8fDE3NjY0NTEzNDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "old ship"
+    },
+    {
+      "id": "cover-7",
+      "description": "Book cover for 'Gourmet Detective'",
+      "imageUrl": "https://images.unsplash.com/photo-1562685112-44cdeee971d5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmYW5jeSUyMG1lYWx8ZW58MHx8fHwxNzY2NTY1MjkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fancy meal"
+    },
+    {
+      "id": "cover-8",
+      "description": "Book cover for 'Chronicles of the Cloud Kingdom'",
+      "imageUrl": "https://images.unsplash.com/photo-1763986998396-12268a3e7a78?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza3klMjBjYXN0bGV8ZW58MHx8fHwxNzY2NTY1MjkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sky castle"
+    },
+    {
+      "id": "cover-9",
+      "description": "Book cover for 'Heart of the Machine'",
+      "imageUrl": "https://images.unsplash.com/photo-1631201885736-dc93178edbea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyb2JvdCUyMGhlYXJ0fGVufDB8fHx8MTc2NjU2NTI5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "robot heart"
+    },
+    {
+      "id": "cover-10",
+      "description": "Book cover for 'The Silent City'",
+      "imageUrl": "https://images.unsplash.com/photo-1494488180300-4c634d1b2124?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxlbXB0eSUyMGNpdHl8ZW58MHx8fHwxNzY2NTY1MjkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "empty city"
+    }
+  ]
 }

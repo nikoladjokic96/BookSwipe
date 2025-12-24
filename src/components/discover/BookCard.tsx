@@ -1,0 +1,127 @@
+'use client';
+
+import type { Book } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
+import { useState, useRef, useEffect } from 'react';
+import { X, Heart } from 'lucide-react';
+import BookDetailsSheet from './BookDetailsSheet';
+
+interface BookCardProps {
+  book: Book;
+  onSwipe: (direction: 'left' | 'right') => void;
+  isTop: boolean;
+  zIndex: number;
+}
+
+const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
+  const [isDragging, setIsDragging] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [rotation, setRotation] = useState(0);
+  const [opacity, setOpacity] = useState(0);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const startPos = useRef({ x: 0, y: 0 });
+
+  const coverImage = PlaceHolderImages.find((img) => img.id === book.coverImageId);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (!isTop) return;
+    setIsDragging(true);
+    startPos.current = { x: e.clientX, y: e.clientY };
+    cardRef.current?.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging || !isTop) return;
+    const dx = e.clientX - startPos.current.x;
+    const dy = e.clientY - startPos.current.y;
+    setPosition({ x: dx, y: dy });
+    setRotation(dx / 20);
+    setOpacity(Math.min(Math.abs(dx) / 100, 1));
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isTop) return;
+    setIsDragging(false);
+    cardRef.current?.releasePointerCapture(e.pointerId);
+
+    const swipeThreshold = 100;
+    if (Math.abs(position.x) > swipeThreshold) {
+      const direction = position.x > 0 ? 'right' : 'left';
+      setPosition({ x: position.x * 2, y: position.y });
+      setTimeout(() => onSwipe(direction), 200);
+    } else {
+      setPosition({ x: 0, y: 0 });
+      setRotation(0);
+      setOpacity(0);
+    }
+  };
+
+  const handleClick = () => {
+    if (Math.abs(position.x) < 5 && Math.abs(position.y) < 5) {
+      setIsSheetOpen(true);
+    }
+  };
+
+  const dynamicStyle: React.CSSProperties = isDragging
+    ? {
+        transform: `translate(${position.x}px, ${position.y}px) rotate(${rotation}deg)`,
+        cursor: 'grabbing',
+        transition: 'none',
+        zIndex,
+      }
+    : {
+        transform: `translate(${position.x}px, ${position.y}px) rotate(${rotation}deg)`,
+        transition: 'transform 0.3s ease-out',
+        zIndex,
+      };
+
+  return (
+    <>
+      <div
+        ref={cardRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onClick={handleClick}
+        className="absolute inset-0 cursor-grab touch-none"
+        style={dynamicStyle}
+      >
+        <div className="relative h-full w-full select-none overflow-hidden rounded-2xl bg-card shadow-2xl">
+          {coverImage && (
+            <Image
+              src={coverImage.imageUrl}
+              alt={coverImage.description}
+              fill
+              className="object-cover"
+              data-ai-hint={coverImage.imageHint}
+              priority={isTop}
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 p-6 text-primary-foreground">
+            <h3 className="font-headline text-3xl font-bold drop-shadow-lg">{book.title}</h3>
+            <p className="text-lg drop-shadow-md">{book.author}</p>
+          </div>
+
+          <div
+            className="absolute left-8 top-8 -rotate-[15deg] rounded-lg border-4 border-red-500 p-2 opacity-0"
+            style={{ opacity: position.x < -10 ? opacity : 0 }}
+          >
+            <X className="h-12 w-12 text-red-500" strokeWidth={4} />
+          </div>
+          <div
+            className="absolute right-8 top-8 rotate-[15deg] rounded-lg border-4 border-green-400 p-2 opacity-0"
+            style={{ opacity: position.x > 10 ? opacity : 0 }}
+          >
+            <Heart className="h-12 w-12 text-green-400" strokeWidth={4} />
+          </div>
+        </div>
+      </div>
+      <BookDetailsSheet book={book} isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} />
+    </>
+  );
+};
+
+export default BookCard;
