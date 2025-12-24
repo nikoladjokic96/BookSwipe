@@ -164,7 +164,7 @@ export default function ProfileForm() {
                           return (
                             <FormItem key={item} className="flex-shrink-0">
                               <FormControl>
-                                <>
+                                <div>
                                   <Checkbox
                                     className="sr-only"
                                     checked={isChecked}
@@ -192,7 +192,7 @@ export default function ProfileForm() {
                                   >
                                     {item}
                                   </FormLabel>
-                                </>
+                                </div>
                               </FormControl>
                             </FormItem>
                           );
