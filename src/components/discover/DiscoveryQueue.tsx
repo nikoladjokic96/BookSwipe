@@ -4,7 +4,7 @@ import { useBookContext } from '@/context/BookContext';
 import { getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
 import { Flame, Undo2 } from 'lucide-react';
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Skeleton } from '../ui/skeleton';
 import BookCard from './BookCard';
 
@@ -24,7 +24,6 @@ const DiscoveryQueue = () => {
       setHistory([]);
     } catch (error) {
       console.error("Failed to fetch books:", error);
-      // Fallback to a random slice of books on error
       setBooks(getBooks().sort(() => 0.5 - Math.random()).slice(0, 10));
     } finally {
       setIsLoading(false);
@@ -33,7 +32,7 @@ const DiscoveryQueue = () => {
 
   useEffect(() => {
     fetchRecommendations();
-  }, [fetchRecommendations, key]);
+  }, [fetchRecommendations]);
 
 
   const handleSwipe = (book: Book, direction: 'left' | 'right') => {
@@ -48,7 +47,7 @@ const DiscoveryQueue = () => {
     if (history.length > 0) {
       const lastBook = history[0];
       setHistory((prev) => prev.slice(1));
-      setBooks((prev) => [lastBook, ...prev]);
+      setBooks((prev) => [...prev, lastBook]);
     }
   };
   
@@ -70,9 +69,9 @@ const DiscoveryQueue = () => {
               book={book}
               onSwipe={(direction) => handleSwipe(book, direction)}
               isTop={index === books.length - 1}
-              zIndex={books.length - index}
+              zIndex={index}
             />
-          )).reverse()
+          ))
         ) : (
           <div className="flex h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-card p-8 text-center">
             <Flame className="mb-4 h-16 w-16 text-muted-foreground" />
