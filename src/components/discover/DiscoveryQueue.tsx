@@ -1,6 +1,5 @@
 'use client';
 
-import { getPersonalizedBookRecommendations } from '@/ai/flows/personalized-book-recommendations';
 import { useBookContext } from '@/context/BookContext';
 import { getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
@@ -10,46 +9,26 @@ import { Skeleton } from '../ui/skeleton';
 import BookCard from './BookCard';
 
 const DiscoveryQueue = () => {
-  const { profile, addLikedBook } = useBookContext();
+  const { addLikedBook } = useBookContext();
   const [books, setBooks] = useState<Book[]>([]);
   const [history, setHistory] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [key, setKey] = useState(Date.now());
 
-  const fetchRecommendations = useMemo(() => async () => {
+  const fetchRecommendations = useMemo(() => () => {
     setIsLoading(true);
     try {
-      const recommendations = await getPersonalizedBookRecommendations({
-        interests: profile.interests,
-        preferredGenres: profile.preferredGenres.join(', '),
-        favoriteAuthors: profile.favoriteAuthors,
-      });
       const allBooks = getBooks();
-      
-      const recommendedBooks = recommendations.recommendations
-        .map(title => allBooks.find(b => b.title === title))
-        .filter((b): b is Book => b !== undefined);
-
-      let finalBooks = recommendedBooks;
-
-      if (finalBooks.length < 5) {
-        const fallbackBooks = allBooks
-          .filter(b => !finalBooks.some(rb => rb.id === b.id))
-          .sort(() => 0.5 - Math.random())
-          .slice(0, 5 - finalBooks.length);
-        finalBooks = [...finalBooks, ...fallbackBooks];
-      }
-      
-      setBooks(finalBooks);
+      const shuffledBooks = allBooks.sort(() => 0.5 - Math.random()).slice(0, 10);
+      setBooks(shuffledBooks);
       setHistory([]);
-
     } catch (error) {
-      console.error("Failed to fetch recommendations:", error);
+      console.error("Failed to fetch books:", error);
       setBooks(getBooks().sort(() => 0.5 - Math.random()).slice(0, 10));
     } finally {
       setIsLoading(false);
     }
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     fetchRecommendations();
