@@ -67,7 +67,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     if (user && profile === null) {
       const defaultProfile: UserProfile = {
           name: user.displayName || 'New User',
-          age: null,
+          age: 18,
           preferredGenres: ['Science Fiction', 'Mystery'],
           favoriteAuthors: 'Elara Vance',
           interests: 'space exploration, ancient mysteries, AI philosophy',
@@ -82,7 +82,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
 
   const setProfile = (newProfileData: UserProfile) => {
     if (userProfileRef) {
-        // We merge the new data with any existing data, ensuring fields like 'age' are preserved if not in the form.
+        // We merge the new data with any existing data.
         setDocumentNonBlocking(userProfileRef, newProfileData, { merge: true });
     }
   };

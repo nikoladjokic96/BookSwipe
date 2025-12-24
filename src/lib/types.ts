@@ -9,7 +9,7 @@ export type Book = {
 
 export type UserProfile = {
   name: string;
-  age: number | null;
+  age: number;
   preferredGenres: string[];
   favoriteAuthors: string | undefined;
   interests: string;

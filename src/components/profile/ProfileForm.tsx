@@ -36,6 +36,9 @@ const profileFormSchema = z.object({
   name: z.string().min(2, {
     message: 'Name must be at least 2 characters.',
   }),
+  age: z.coerce.number().min(13, {
+    message: 'You must be at least 13 years old.',
+  }),
   favoriteAuthors: z.string().optional(),
   interests: z.string().min(10, {
     message: 'Please describe your interests in at least 10 characters.',
@@ -57,6 +60,7 @@ export default function ProfileForm() {
     resolver: zodResolver(profileFormSchema),
     defaultValues: profile || {
       name: user?.displayName || '',
+      age: 18,
       favoriteAuthors: '',
       interests: '',
       preferredGenres: [],
@@ -71,8 +75,6 @@ export default function ProfileForm() {
   }, [profile, form]);
 
   function onSubmit(data: ProfileFormValues) {
-    // Directly pass the form data to setProfile.
-    // The context handles merging with existing profile data in Firestore.
     setProfile(data as UserProfile);
     toast({
       title: 'Profile Updated',
@@ -96,19 +98,34 @@ export default function ProfileForm() {
             <CardTitle>Personal Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Your Name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Your Name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="age"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Age</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="Your Age" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="favoriteAuthors"
