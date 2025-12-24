@@ -2,7 +2,7 @@
 
 import type { Book, UserProfile } from '@/lib/types';
 import React, { createContext, useContext, ReactNode, useEffect } from 'react';
-import { useCollection, useDoc, useFirebase, useUser } from '@/firebase';
+import { useCollection, useDoc, useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
@@ -30,10 +30,16 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
 
-  const userProfileRef = firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null;
+  const userProfileRef = useMemoFirebase(() => 
+    firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
+    [firestore, user]
+  );
   const { data: profile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
-  const libraryColRef = firestore && user ? collection(firestore, 'users', user.uid, 'library') : null;
+  const libraryColRef = useMemoFirebase(() => 
+    firestore && user ? collection(firestore, 'users', user.uid, 'library') : null,
+    [firestore, user]
+  );
   const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
 
   const setProfile = (newProfileData: Partial<UserProfile>) => {
