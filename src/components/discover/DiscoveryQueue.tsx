@@ -4,7 +4,7 @@ import { useBookContext } from '@/context/BookContext';
 import { getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
 import { Flame, Undo2 } from 'lucide-react';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { Skeleton } from '../ui/skeleton';
 import BookCard from './BookCard';
 
@@ -15,7 +15,7 @@ const DiscoveryQueue = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [key, setKey] = useState(Date.now());
 
-  const fetchRecommendations = useMemo(() => () => {
+  const fetchRecommendations = useCallback(() => {
     setIsLoading(true);
     try {
       const allBooks = getBooks();
@@ -24,6 +24,7 @@ const DiscoveryQueue = () => {
       setHistory([]);
     } catch (error) {
       console.error("Failed to fetch books:", error);
+      // Fallback to a random slice of books on error
       setBooks(getBooks().sort(() => 0.5 - Math.random()).slice(0, 10));
     } finally {
       setIsLoading(false);
