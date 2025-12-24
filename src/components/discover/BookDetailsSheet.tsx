@@ -10,9 +10,10 @@ import Image from 'next/image';
 import { Badge } from '../ui/badge';
 import { useBookContext } from '@/context/BookContext';
 import { Button } from '../ui/button';
-import { Heart } from 'lucide-react';
+import { Heart, Trash2 } from 'lucide-react';
 import { generateColorFromText } from '@/lib/utils';
 import { useMemo } from 'react';
+import { usePathname } from 'next/navigation';
 
 interface BookDetailsSheetProps {
   book: Book;
@@ -21,12 +22,22 @@ interface BookDetailsSheetProps {
 }
 
 const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps) => {
-  const { addLikedBook } = useBookContext();
+  const { likedBooks, addLikedBook, removeLikedBook } = useBookContext();
+  const pathname = usePathname();
+
+  const isBookInLibrary = useMemo(() => likedBooks.some(b => b.id === book.id), [likedBooks, book.id]);
+  const showLibraryActions = pathname === '/library' || isBookInLibrary;
+
   const coverImage = book.coverImageUrl;
   const placeholderColor = useMemo(() => generateColorFromText(book.title), [book.title]);
 
   const handleAddToLibrary = () => {
     addLikedBook(book);
+    onOpenChange(false);
+  };
+  
+  const handleRemoveFromLibrary = () => {
+    removeLikedBook(book.id);
     onOpenChange(false);
   };
 
@@ -63,14 +74,26 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
           </div>
           <p className="mt-4 flex-1 text-muted-foreground">{book.summary}</p>
           <div className="sticky bottom-0 bg-background py-4">
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={handleAddToLibrary}
-            >
-              <Heart className="mr-2 h-5 w-5" />
-              Add to Library
-            </Button>
+             {showLibraryActions ? (
+              <Button
+                size="lg"
+                variant="destructive"
+                className="w-full"
+                onClick={handleRemoveFromLibrary}
+              >
+                <Trash2 className="mr-2 h-5 w-5" />
+                Remove from Library
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={handleAddToLibrary}
+              >
+                <Heart className="mr-2 h-5 w-5" />
+                Add to Library
+              </Button>
+            )}
           </div>
         </div>
       </SheetContent>

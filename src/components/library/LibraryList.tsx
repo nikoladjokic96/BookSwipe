@@ -3,8 +3,7 @@
 import { useBookContext } from '@/context/BookContext';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '../ui/button';
-import { BookOpen, Library, LoaderCircle, Search, Trash2 } from 'lucide-react';
+import { LoaderCircle, Library, Search } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import BookDetailsSheet from '../discover/BookDetailsSheet';
 import { Book } from '@/lib/types';
@@ -12,7 +11,7 @@ import { generateColorFromText } from '@/lib/utils';
 import { Input } from '../ui/input';
 
 const LibraryList = () => {
-  const { likedBooks, removeLikedBook, isLoading } = useBookContext();
+  const { likedBooks, isLoading } = useBookContext();
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -64,7 +63,8 @@ const LibraryList = () => {
               return (
                 <Card
                   key={book.id}
-                  className="group relative overflow-hidden rounded-lg shadow-md transition-shadow duration-300 hover:shadow-xl"
+                  className="group cursor-pointer overflow-hidden rounded-lg shadow-md transition-shadow duration-300 hover:shadow-xl"
+                  onClick={() => setSelectedBook(book)}
                 >
                   <CardContent className="p-0">
                     {coverImage ? (
@@ -87,24 +87,10 @@ const LibraryList = () => {
                         </span>
                       </div>
                     )}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 p-2 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                      <Button
-                        size="sm"
-                        className="w-full text-xs"
-                        onClick={() => setSelectedBook(book)}
-                      >
-                        <BookOpen className="mr-2 h-4 w-4" />
-                        Details
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        className="w-full text-xs"
-                        onClick={() => removeLikedBook(book.id)}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Remove
-                      </Button>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                    <div className="absolute bottom-0 left-0 p-2 text-white">
+                      <h3 className="line-clamp-2 font-bold text-sm">{book.title}</h3>
+                      <p className="line-clamp-1 text-xs">{book.author}</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -115,9 +101,7 @@ const LibraryList = () => {
           <div className="flex h-[calc(100vh-250px)] flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
             <Library className="h-16 w-16 text-muted-foreground" />
             <h3 className="mt-4 font-headline text-2xl font-semibold">
-              {searchQuery
-                ? 'No Books Found'
-                : 'Your Library is Empty'}
+              {searchQuery ? 'No Books Found' : 'Your Library is Empty'}
             </h3>
             <p className="mt-2 text-muted-foreground">
               {searchQuery
