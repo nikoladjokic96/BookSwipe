@@ -58,8 +58,9 @@ export async function getRandomBooks(genres: string[]): Promise<Book[]> {
         genres = ['fiction']; // Fallback to a default genre
     }
 
-    // Create a query that searches for books in any of the specified genres
-    const query = genres.map(g => `subject:"${g}"`).join(' OR ');
+    // Pick one random genre from the list to get a better variety of books
+    const randomGenre = genres[Math.floor(Math.random() * genres.length)];
+    const query = `subject:"${randomGenre}"`;
 
     try {
         const response = await fetch(
