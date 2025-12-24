@@ -1,0 +1,195 @@
+/**
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for all private data,
+ * ensuring that users can only access information directly related to them.
+ * Publicly readable data, like books and genres, is stored in separate
+ * top-level collections for performance and security simplicity.
+ *
+ * Data Structure:
+ * The data is organized into two main categories:
+ * 1. Private User Data: All data specific to a user is nested under the
+ *    `/users/{userId}` path. This includes their main document, their profile,
+ *    and their book likes. This structure allows for simple, path-based
+ *    security rules.
+ * 2. Public Data: Top-level collections like `/books` and `/genres` store
+ *    information that is accessible to all users for reading.
+ *
+ * Key Security Decisions:
+ * - User Isolation: A user's authentication UID (`request.auth.uid`) is the sole
+ *   source of truth for granting access to paths under `/users/{userId}`.
+ * - No User Listing: Listing the root `/users` collection is explicitly disallowed
+ *   to protect user privacy.
+ * - Public Data is Read-Only: The `/books` and `/genres` collections are publicly
+ *   readable by anyone, but all write operations (create, update, delete) are
+ *   currently disabled. This is a secure default because the data entities are
+ *   missing an 'ownerId' or 'authorId' field required to safely authorize writes.
+ *
+ * Denormalization for Authorization:
+ * The schema design correctly denormalizes the `userId` into documents within a
+ * user's private space (e.g., UserProfile, UserBookLike). This allows rules to
+ * enforce relational integrity on document creation (e.g., `request.resource.data.userId == userId`)
+ * and immutability on updates without requiring costly `get()` calls to other documents.
+ *
+ * Structural Segregation:
+ * The ruleset leverages the clear separation between the private `/users/{userId}`
+ * data tree and the public `/books` and `/genres` collections. This segregation
+ * makes list operations on public data efficient and secure, while ensuring that
+ * private data cannot be accidentally listed by unauthorized users.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusable logic
+    // ===================================
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to ensure the document exists before the operation is attempted.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the 'id' field of a new User document matches the
+     * document's ID in the path. This enforces relational integrity.
+     */
+    function hasValidCreateDataForUser(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Ensures critical relational fields on a User document cannot be changed.
+     */
+    function isUserDataImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that the 'userId' field of a new UserProfile document matches
+     * the {userId} wildcard from the path.
+     */
+    function hasValidCreateDataForProfile(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Ensures the 'userId' on a UserProfile cannot be changed after creation.
+     */
+    function isProfileDataImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * Validates that the 'userId' field of a new UserBookLike document matches
+     * the {userId} wildcard from the path.
+     */
+    function hasValidCreateDataForBookLike(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Ensures the 'userId' on a UserBookLike cannot be changed after creation.
+     */
+    function isBookLikeDataImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // Collection Rules
+    // =================================
+
+    /**
+     * @description Controls access to a user's primary document. Only the owner can manage their document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own document: `auth.uid == 'user_abc'`, creating `/users/user_abc`.
+     * @deny (get) An authenticated user trying to read another user's document: `auth.uid == 'user_123'`, reading `/users/user_abc`.
+     * @deny (list) Any user trying to list all users in the collection.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && hasValidCreateDataForUser(userId);
+      allow update: if isExistingOwner(userId) && isUserDataImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Controls access to a user's profile, which is a single document.
+       * @path /users/{userId}/profile
+       * @allow (create) An authenticated user creating their own profile: `auth.uid == 'user_abc'`, creating `/users/user_abc/profile`.
+       * @deny (update) An authenticated user trying to update another's profile: `auth.uid == 'user_123'`, updating `/users/user_abc/profile`.
+       * @principle Enforces document ownership within a user's private data tree.
+       */
+      match /profile {
+        allow get: if isOwner(userId);
+        allow list: if false;
+        allow create: if isOwner(userId) && hasValidCreateDataForProfile(userId);
+        allow update: if isExistingOwner(userId) && isProfileDataImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's collection of liked books.
+       * @path /users/{userId}/bookLikes/{bookLikeId}
+       * @allow (list) An authenticated user listing their own liked books: `auth.uid == 'user_abc'`, listing `/users/user_abc/bookLikes`.
+       * @deny (get) An authenticated user trying to read a specific 'like' from another user: `auth.uid == 'user_123'`, getting `/users/user_abc/bookLikes/like_xyz`.
+       * @principle Enforces document ownership for an entire subcollection.
+       */
+      match /bookLikes/{bookLikeId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidCreateDataForBookLike(userId);
+        allow update: if isExistingOwner(userId) && isBookLikeDataImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Controls access to the public collection of books.
+     * @path /books/{bookId}
+     * @allow (get, list) Any user, authenticated or not, can read book data.
+     * @deny (create, update, delete) All write operations are denied for everyone because an ownership model is not defined.
+     * @principle Provides public read access while defaulting to secure, closed writes.
+     */
+    match /books/{bookId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Book' entity is missing an 'ownerId' or 'authorId' field.
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description Controls access to the public collection of book genres.
+     * @path /genres/{genreId}
+     * @allow (get, list) Any user, authenticated or not, can read genre data.
+     * @deny (create, update, delete) All write operations are denied for everyone because an ownership model is not defined.
+     * @principle Provides public read access while defaulting to secure, closed writes.
+     */
+    match /genres/{genreId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Genre' entity is missing an 'ownerId' or 'authorId' field.
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+  }
+}

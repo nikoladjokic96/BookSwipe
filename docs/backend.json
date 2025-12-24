@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the BookMatch application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's name."
+        },
+        "age": {
+          "type": "number",
+          "description": "The user's age (optional)."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "name"
+      ]
+    },
+    "Book": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Book",
+      "type": "object",
+      "description": "Represents a book in the BookMatch application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the book."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the book."
+        },
+        "author": {
+          "type": "string",
+          "description": "The author of the book."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A brief summary of the book."
+        },
+        "genreIds": {
+          "type": "array",
+          "description": "References to Genres. (Relationship: Book N:N Genre)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "author",
+        "summary"
+      ]
+    },
+    "Genre": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Genre",
+      "type": "object",
+      "description": "Represents a genre of books.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the genre."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the genre."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "UserBookLike": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserBookLike",
+      "type": "object",
+      "description": "Represents a user's like for a book.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user book like."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserBookLike)"
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Reference to Book. (Relationship: Book 1:N UserBookLike)"
+        },
+        "likedDate": {
+          "type": "string",
+          "description": "The date the book was liked by the user.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "bookId",
+        "likedDate"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile with their preferences.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 UserProfile)"
+        },
+        "preferredGenreIds": {
+          "type": "array",
+          "description": "References to Genres. (Relationship: UserProfile 1:N Genre)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "favoriteAuthor": {
+          "type": "string",
+          "description": "The user's favorite author."
+        },
+        "readingPreferences": {
+          "type": "string",
+          "description": "User reading preferences (e.g., fiction, non-fiction)."
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership enforced; only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/books/{bookId}",
+        "definition": {
+          "entityName": "Book",
+          "schema": {
+            "$ref": "#/backend/entities/Book"
+          },
+          "description": "Stores book information.  Publicly accessible.",
+          "params": [
+            {
+              "name": "bookId",
+              "description": "The unique identifier for the book."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/genres/{genreId}",
+        "definition": {
+          "entityName": "Genre",
+          "schema": {
+            "$ref": "#/backend/entities/Genre"
+          },
+          "description": "Stores genre information. Publicly accessible.",
+          "params": [
+            {
+              "name": "genreId",
+              "description": "The unique identifier for the genre."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/bookLikes/{bookLikeId}",
+        "definition": {
+          "entityName": "UserBookLike",
+          "schema": {
+            "$ref": "#/backend/entities/UserBookLike"
+          },
+          "description": "Stores user's liked books. Path-based ownership; only the user can manage their likes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "bookLikeId",
+              "description": "The unique identifier for the user's book like."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/profile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Path-based ownership; only the user can read/write their profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the BookMatch application's core features, emphasizing secure and efficient data access. It prioritizes authorization independence by avoiding hierarchical `get()` calls and uses denormalization for efficient rule enforcement. The structure segregates data based on access needs and employs consistent access modeling for clarity and predictability.\n\n*   **Authorization Independence**: Achieved through path-based ownership for user-specific data (profiles, likes). No `get()` calls are needed to validate ownership.\n*   **QAPs (Query-based Access Patterns)**:\n    *   Secure list operations for user-specific data (e.g., UserBookLikes) are enabled by path-based ownership (`/users/{userId}/bookLikes/{bookLikeId}`). Rules can easily validate `request.auth.uid == userId`.\n    *   The segregation of user data and public book data simplifies rules and avoids the need for complex filtering within the rules themselves.\n    *   Global Roles are not implemented as no such requirement exists, but could be implemented using Existence over Content e.g. `/admin/{uid}`.\n\n"
+  }
+}
