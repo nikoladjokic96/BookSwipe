@@ -1,7 +1,7 @@
 'use client';
 
 import type { Book, UserProfile } from '@/lib/types';
-import React, { createContext, useContext, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { useCollection, useDoc, useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -29,6 +29,7 @@ const BookContext = createContext<BookContextType | undefined>(undefined);
 export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const userProfileRef = useMemoFirebase(() => 
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
@@ -64,10 +65,18 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    // This condition is critical. It ensures we only create a default profile
-    // AFTER we have confirmed the user is loaded, the profile has FINISHED loading,
-    // and the result of that load is that the profile is null (doesn't exist).
-    if (!isUserLoading && user && !isProfileLoading && !profile) {
+    if (!isProfileLoading) {
+      setIsInitialLoad(false);
+    }
+  }, [isProfileLoading]);
+
+  useEffect(() => {
+    // This condition is now strictly guarded. It will only run if:
+    // 1. The user object is loaded.
+    // 2. The initial profile fetch from Firestore is complete.
+    // 3. A user is logged in.
+    // 4. The result of the fetch is that the profile is truly null.
+    if (!isUserLoading && !isInitialLoad && user && profile === null) {
         const defaultProfile: UserProfile = {
             name: user.displayName || 'New User',
             age: null,
@@ -77,7 +86,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
         };
         setProfile(defaultProfile);
     }
-  }, [isUserLoading, user, isProfileLoading, profile]);
+  }, [isUserLoading, isInitialLoad, user, profile]);
 
 
   const value = {
@@ -87,7 +96,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     addLikedBook,
     removeLikedBook,
     allGenres,
-    isLoading: isUserLoading || isProfileLoading || isLibraryLoading,
+    isLoading: isUserLoading || isInitialLoad || isLibraryLoading,
   }
 
   return (
