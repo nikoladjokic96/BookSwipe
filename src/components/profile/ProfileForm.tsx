@@ -71,7 +71,11 @@ export default function ProfileForm() {
   }, [profile, form]);
 
   function onSubmit(data: ProfileFormValues) {
-    setProfile(data as UserProfile);
+    const finalProfile: UserProfile = {
+      ...data,
+      age: profile?.age || null,
+    };
+    setProfile(finalProfile);
     toast({
       title: 'Profile Updated',
       description: 'Your recommendations will be updated.',

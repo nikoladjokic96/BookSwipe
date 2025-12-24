@@ -16,7 +16,7 @@ const allGenres = [
 
 interface BookContextType {
   profile: UserProfile | null;
-  setProfile: (profile: Partial<UserProfile>) => void;
+  setProfile: (profile: UserProfile) => void;
   likedBooks: Book[];
   addLikedBook: (book: Book) => void;
   removeLikedBook: (bookId: string) => void;
@@ -43,12 +43,9 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   );
   const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
 
-  const setProfile = (newProfileData: Partial<UserProfile>) => {
+  const setProfile = (newProfileData: UserProfile) => {
     if (userProfileRef) {
-        const dataToSave = {
-            ...newProfileData,
-        }
-        setDocumentNonBlocking(userProfileRef, dataToSave, { merge: true });
+        setDocumentNonBlocking(userProfileRef, newProfileData, { merge: true });
     }
   };
 
