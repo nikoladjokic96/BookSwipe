@@ -20,6 +20,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '../ui/checkbox';
 import { toast } from '@/hooks/use-toast';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
+import { UserProfile } from '@/lib/types';
+import { useEffect } from 'react';
+import { LoaderCircle } from 'lucide-react';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, {
@@ -37,25 +40,34 @@ const profileFormSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export default function ProfileForm() {
-  const { profile, setProfile, allGenres } = useBookContext();
+  const { profile, setProfile, allGenres, isLoading } = useBookContext();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: {
-        name: profile.name,
-        favoriteAuthors: profile.favoriteAuthors,
-        interests: profile.interests,
-        preferredGenres: profile.preferredGenres,
-    },
+    defaultValues: profile,
     mode: 'onChange',
   });
 
+  useEffect(() => {
+    if (profile) {
+      form.reset(profile);
+    }
+  }, [profile, form]);
+
   function onSubmit(data: ProfileFormValues) {
-    setProfile({ ...profile, ...data });
+    setProfile(data as UserProfile);
     toast({
       title: 'Profile Updated',
       description: 'Your recommendations will be updated.',
     });
+  }
+
+  if (isLoading) {
+    return (
+       <div className="flex h-64 w-full items-center justify-center">
+        <LoaderCircle className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (
@@ -139,10 +151,11 @@ export default function ProfileForm() {
                               <Checkbox
                                 checked={field.value?.includes(item)}
                                 onCheckedChange={(checked) => {
+                                  const currentValue = field.value || [];
                                   return checked
-                                    ? field.onChange([...field.value, item])
+                                    ? field.onChange([...currentValue, item])
                                     : field.onChange(
-                                        field.value?.filter(
+                                        currentValue?.filter(
                                           (value) => value !== item
                                         )
                                       );

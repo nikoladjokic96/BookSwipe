@@ -65,51 +65,60 @@ service cloud.firestore {
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
-
+    
     /**
      * Validates that the 'id' field of a new User document matches the
      * document's ID in the path. This enforces relational integrity.
      */
     function hasValidCreateDataForUser(userId) {
-      return request.resource.data.id == userId;
+      let email = request.resource.data.email;
+      let name = request.resource.data.name;
+      return request.resource.data.id == userId &&
+             email is string && email.matches('.+@.+\\..+') &&
+             name is string && name.size() > 0;
     }
 
     /**
      * Ensures critical relational fields on a User document cannot be changed.
      */
     function isUserDataImmutable() {
-      return request.resource.data.id == resource.data.id;
+      return request.resource.data.id == resource.data.id &&
+             request.resource.data.email == resource.data.email;
     }
 
     /**
-     * Validates that the 'userId' field of a new UserProfile document matches
-     * the {userId} wildcard from the path.
+     * Validates the schema for a UserProfile document on create.
      */
-    function hasValidCreateDataForProfile(userId) {
-      return request.resource.data.userId == userId;
+    function hasValidCreateDataForProfile() {
+      let data = request.resource.data;
+      return data.name is string &&
+             data.preferredGenres is list &&
+             data.favoriteAuthors is string &&
+             data.interests is string;
     }
 
     /**
-     * Ensures the 'userId' on a UserProfile cannot be changed after creation.
+     * Validates the schema for a UserProfile document on update.
      */
-    function isProfileDataImmutable() {
-      return request.resource.data.userId == resource.data.userId;
+    function hasValidUpdateDataForProfile() {
+      let data = request.resource.data;
+      return data.name is string &&
+             data.preferredGenres is list &&
+             data.favoriteAuthors is string &&
+             data.interests is string;
     }
 
     /**
-     * Validates that the 'userId' field of a new UserBookLike document matches
-     * the {userId} wildcard from the path.
+     * Validates the schema for a Book document.
      */
-    function hasValidCreateDataForBookLike(userId) {
-      return request.resource.data.userId == userId;
+    function hasValidDataForBook() {
+        let data = request.resource.data;
+        return data.id is string &&
+               data.title is string &&
+               data.author is string &&
+               data.summary is string;
     }
 
-    /**
-     * Ensures the 'userId' on a UserBookLike cannot be changed after creation.
-     */
-    function isBookLikeDataImmutable() {
-      return request.resource.data.userId == resource.data.userId;
-    }
 
     // Collection Rules
     // =================================
@@ -123,8 +132,7 @@ service cloud.firestore {
      * @principle Restricts access to a user's own data tree and validates relational integrity.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      allow get, list: if isOwner(userId);
       allow create: if isOwner(userId) && hasValidCreateDataForUser(userId);
       allow update: if isExistingOwner(userId) && isUserDataImmutable();
       allow delete: if isExistingOwner(userId);
@@ -137,25 +145,23 @@ service cloud.firestore {
        * @principle Enforces document ownership within a user's private data tree.
        */
       match /profile {
-        allow get: if isOwner(userId);
-        allow list: if false;
-        allow create: if isOwner(userId) && hasValidCreateDataForProfile(userId);
-        allow update: if isExistingOwner(userId) && isProfileDataImmutable();
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidCreateDataForProfile();
+        allow update: if isExistingOwner(userId) && hasValidUpdateDataForProfile();
         allow delete: if isExistingOwner(userId);
       }
 
       /**
        * @description Controls access to a user's collection of liked books.
-       * @path /users/{userId}/bookLikes/{bookLikeId}
-       * @allow (list) An authenticated user listing their own liked books: `auth.uid == 'user_abc'`, listing `/users/user_abc/bookLikes`.
-       * @deny (get) An authenticated user trying to read a specific 'like' from another user: `auth.uid == 'user_123'`, getting `/users/user_abc/bookLikes/like_xyz`.
+       * @path /users/{userId}/library/{bookId}
+       * @allow (list) An authenticated user listing their own liked books: `auth.uid == 'user_abc'`, listing `/users/user_abc/library`.
+       * @deny (get) An authenticated user trying to read a specific 'like' from another user: `auth.uid == 'user_123'`, getting `/users/user_abc/library/book_xyz`.
        * @principle Enforces document ownership for an entire subcollection.
        */
-      match /bookLikes/{bookLikeId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && hasValidCreateDataForBookLike(userId);
-        allow update: if isExistingOwner(userId) && isBookLikeDataImmutable();
+      match /library/{bookId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidDataForBook();
+        allow update: if false;
         allow delete: if isExistingOwner(userId);
       }
     }

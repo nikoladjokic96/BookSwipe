@@ -11,6 +11,6 @@ export type UserProfile = {
   name: string;
   age: number | null;
   preferredGenres: string[];
-  favoriteAuthors: string;
+  favoriteAuthors: string | undefined;
   interests: string;
 };

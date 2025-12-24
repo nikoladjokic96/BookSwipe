@@ -22,6 +22,11 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
   const { addLikedBook } = useBookContext();
   const coverImage = book.coverImageUrl;
 
+  const handleAddToLibrary = () => {
+    addLikedBook(book);
+    onOpenChange(false);
+  };
+
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl">
@@ -46,7 +51,7 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
             <SheetDescription className="text-lg">{book.author}</SheetDescription>
           </SheetHeader>
           <div className="mt-4 flex flex-wrap gap-2">
-            {book.genres.map((genre) => (
+            {book.genres?.map((genre) => (
               <Badge key={genre} variant="secondary">
                 {genre}
               </Badge>
@@ -57,10 +62,7 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
             <Button
               size="lg"
               className="w-full"
-              onClick={() => {
-                addLikedBook(book);
-                onOpenChange(false);
-              }}
+              onClick={handleAddToLibrary}
             >
               <Heart className="mr-2 h-5 w-5" />
               Add to Library

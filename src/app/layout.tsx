@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { BookProvider } from '@/context/BookContext';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'BookSwipe',
@@ -22,10 +23,12 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <BookProvider>
-          {children}
-          <Toaster />
-        </BookProvider>
+        <FirebaseClientProvider>
+          <BookProvider>
+            {children}
+            <Toaster />
+          </BookProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );

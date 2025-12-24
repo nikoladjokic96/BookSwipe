@@ -1,50 +1,89 @@
 'use client';
 
 import type { Book, UserProfile } from '@/lib/types';
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useMemo } from 'react';
 import { getBooks } from '@/lib/data';
+import { useCollection, useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const allGenres = [...new Set(getBooks().flatMap(b => b.genres))];
+allGenres.push('Fiction', 'Non-Fiction', 'Fantasy', 'Science Fiction', 'Mystery', 'Thriller', 'Romance', 'Horror', 'History', 'Biography');
+
 
 interface BookContextType {
-  profile: UserProfile;
+  profile: UserProfile | null;
   setProfile: (profile: UserProfile) => void;
   likedBooks: Book[];
   addLikedBook: (book: Book) => void;
   removeLikedBook: (bookId: string) => void;
   allGenres: string[];
+  isLoading: boolean;
 }
 
 const BookContext = createContext<BookContextType | undefined>(undefined);
 
 export const BookProvider = ({ children }: { children: ReactNode }) => {
-  const [profile, setProfile] = useState<UserProfile>({
-    name: 'Alex Reader',
-    age: 28,
-    preferredGenres: ['Science Fiction', 'Mystery'],
-    favoriteAuthors: 'Elara Vance',
-    interests: 'space exploration, ancient mysteries, AI philosophy',
-  });
+  const { firestore } = useFirebase();
+  const { user, isUserLoading } = useUser();
 
-  const [likedBooks, setLikedBooks] = useState<Book[]>([]);
+  const userProfileRef = useMemoFirebase(() =>
+    firestore && user ? doc(firestore, 'users', user.uid, 'profile') : null
+  , [firestore, user]);
+  const { data: profile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
+  const libraryColRef = useMemoFirebase(() =>
+    firestore && user ? collection(firestore, 'users', user.uid, 'library') : null
+  , [firestore, user]);
+  const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
+
+  const setProfile = (newProfile: UserProfile) => {
+    if (userProfileRef) {
+        setDocumentNonBlocking(userProfileRef, newProfile, { merge: true });
+    }
+  };
 
   const addLikedBook = (book: Book) => {
-    setLikedBooks((prev) => {
-      if (prev.find(b => b.id === book.id)) {
-        return prev;
-      }
-      return [book, ...prev];
-    });
+    if (firestore && user) {
+        const bookRef = doc(firestore, 'users', user.uid, 'library', book.id);
+        setDocumentNonBlocking(bookRef, book, {});
+    }
   };
 
   const removeLikedBook = (bookId: string) => {
-    setLikedBooks((prev) => prev.filter((book) => book.id !== bookId));
+    if (firestore && user) {
+        const bookRef = doc(firestore, 'users', user.uid, 'library', bookId);
+        deleteDocumentNonBlocking(bookRef);
+    }
   };
 
+  useEffect(() => {
+    if (!isUserLoading && user && !profile && !isProfileLoading) {
+        // create a default profile
+        const defaultProfile: UserProfile = {
+            name: user.displayName || 'New User',
+            age: null,
+            preferredGenres: ['Science Fiction', 'Mystery'],
+            favoriteAuthors: 'Elara Vance',
+            interests: 'space exploration, ancient mysteries, AI philosophy',
+        };
+        setProfile(defaultProfile);
+    }
+  }, [isUserLoading, user, profile, isProfileLoading, setProfile]);
+
+
+  const value = {
+    profile: profile,
+    setProfile,
+    likedBooks: likedBooks || [],
+    addLikedBook,
+    removeLikedBook,
+    allGenres,
+    isLoading: isUserLoading || isProfileLoading || isLibraryLoading,
+  }
+
   return (
-    <BookContext.Provider
-      value={{ profile, setProfile, likedBooks, addLikedBook, removeLikedBook, allGenres }}
-    >
+    <BookContext.Provider value={value}>
       {children}
     </BookContext.Provider>
   );

@@ -1,12 +1,18 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Logo from '@/components/Logo';
+import { useUser } from '@/firebase';
+import { LoaderCircle } from 'lucide-react';
 
 export default function WelcomePage() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'welcome-hero');
+  const { user, isUserLoading } = useUser();
+
+  const getStartedLink = user ? '/discover' : '/login';
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8 text-center">
@@ -32,9 +38,16 @@ export default function WelcomePage() {
           Swipe Right for Your Next Great Read! Discover books perfectly tailored
           to your taste.
         </p>
-        <Button asChild size="lg" className="rounded-full shadow-lg">
-          <Link href="/discover">Get Started</Link>
-        </Button>
+        {isUserLoading ? (
+          <Button size="lg" className="rounded-full shadow-lg" disabled>
+            <LoaderCircle className="animate-spin" />
+            Loading...
+          </Button>
+        ) : (
+          <Button asChild size="lg" className="rounded-full shadow-lg">
+            <Link href={getStartedLink}>Get Started</Link>
+          </Button>
+        )}
       </div>
     </main>
   );

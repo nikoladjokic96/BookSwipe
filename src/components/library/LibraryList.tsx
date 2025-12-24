@@ -4,14 +4,25 @@ import { useBookContext } from '@/context/BookContext';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '../ui/button';
-import { BookOpen, Library, Trash2 } from 'lucide-react';
+import { BookOpen, Library, LoaderCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import BookDetailsSheet from '../discover/BookDetailsSheet';
 import { Book } from '@/lib/types';
 
 const LibraryList = () => {
-  const { likedBooks, removeLikedBook } = useBookContext();
+  const { likedBooks, removeLikedBook, isLoading } = useBookContext();
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
+        <LoaderCircle className="h-16 w-16 animate-spin text-muted-foreground" />
+        <h3 className="mt-4 font-headline text-2xl font-semibold">
+          Loading Your Library...
+        </h3>
+      </div>
+    );
+  }
 
   if (likedBooks.length === 0) {
     return (
