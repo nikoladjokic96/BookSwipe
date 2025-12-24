@@ -14,6 +14,7 @@ import { Heart, Trash2 } from 'lucide-react';
 import { generateColorFromText } from '@/lib/utils';
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface BookDetailsSheetProps {
   book: Book;
@@ -43,16 +44,16 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl">
-        <div className="mx-auto flex h-full max-w-md flex-col overflow-y-auto">
-          <div className="relative -mx-6 h-64 bg-secondary">
+      <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl p-0">
+        <div className="mx-auto flex h-full max-w-md flex-col">
+          <div className="relative h-2/5 flex-shrink-0 bg-secondary">
             {coverImage ? (
                <Image
                 src={coverImage}
                 alt={`Cover of ${book.title}`}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-contain"
+                className="object-cover"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center" style={{ backgroundColor: placeholderColor }}>
@@ -61,19 +62,21 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
           </div>
-          <SheetHeader className="text-left">
-            <SheetTitle className="font-headline text-3xl">{book.title}</SheetTitle>
-            <SheetDescription className="text-lg">{book.author}</SheetDescription>
-          </SheetHeader>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {book.genres?.map((genre) => (
-              <Badge key={genre} variant="secondary">
-                {genre}
-              </Badge>
-            ))}
-          </div>
-          <p className="mt-4 flex-1 text-muted-foreground">{book.summary}</p>
-          <div className="sticky bottom-0 bg-background py-4">
+          <ScrollArea className="flex-1 px-6">
+            <SheetHeader className="pt-6 text-left">
+              <SheetTitle className="font-headline text-3xl">{book.title}</SheetTitle>
+              <SheetDescription className="text-lg">{book.author}</SheetDescription>
+            </SheetHeader>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {book.genres?.map((genre) => (
+                <Badge key={genre} variant="secondary">
+                  {genre}
+                </Badge>
+              ))}
+            </div>
+            <p className="mt-4 pb-6 text-muted-foreground">{book.summary}</p>
+          </ScrollArea>
+          <div className="flex-shrink-0 border-t bg-background px-6 py-4">
              {showLibraryActions ? (
               <Button
                 size="lg"
