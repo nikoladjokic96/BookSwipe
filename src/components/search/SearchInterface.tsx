@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { searchGoogleBooks } from '@/lib/google-books-api';
 import Image from 'next/image';
@@ -9,11 +9,13 @@ import { Search, LoaderCircle } from 'lucide-react';
 import type { Book } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import { generateColorFromText } from '@/lib/utils';
+import BookDetailsSheet from '../discover/BookDetailsSheet';
 
 const SearchInterface = () => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
 
   const debouncedQuery = useDebounce(query, 500);
 
@@ -58,15 +60,19 @@ const SearchInterface = () => {
           {results.map((book) => {
             const coverImage = book.coverImageUrl;
             return (
-              <Card key={book.id} className="flex overflow-hidden">
+              <Card 
+                key={book.id} 
+                className="flex cursor-pointer overflow-hidden transition-shadow hover:shadow-lg"
+                onClick={() => setSelectedBook(book)}
+              >
                 {coverImage ? (
                   <div className="relative w-1/3 flex-shrink-0">
                     <Image
                       src={coverImage}
                       alt={`Cover of ${book.title}`}
-                      fill
-                      sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 15vw"
-                      className="object-contain"
+                      width={128}
+                      height={192}
+                      className="h-full w-full object-cover"
                     />
                   </div>
                 ) : (
@@ -77,10 +83,10 @@ const SearchInterface = () => {
                     <span className="text-center text-xs font-bold text-white drop-shadow-lg">{book.title}</span>
                   </div>
                 )}
-                <div className="flex flex-col">
+                <div className="flex min-w-0 flex-1 flex-col">
                   <CardHeader>
-                    <CardTitle className='font-headline text-xl'>{book.title}</CardTitle>
-                    <CardDescription>{book.author}</CardDescription>
+                    <CardTitle className='font-headline truncate text-xl'>{book.title}</CardTitle>
+                    <CardDescription className='truncate'>{book.author}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-3">{book.summary}</p>
@@ -91,6 +97,13 @@ const SearchInterface = () => {
           })}
         </div>
       </div>
+      {selectedBook && (
+        <BookDetailsSheet 
+          book={selectedBook}
+          isOpen={!!selectedBook}
+          onOpenChange={() => setSelectedBook(null)}
+        />
+      )}
     </div>
   );
 };
