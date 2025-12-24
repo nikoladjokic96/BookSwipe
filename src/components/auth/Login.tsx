@@ -3,12 +3,11 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { useUser } from '@/firebase';
+import { useUser, useFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 import { LoaderCircle } from 'lucide-react';
 import { doc, setDoc } from 'firebase/firestore';
-import { useFirebase } from '@/firebase/provider';
 
 const provider = new GoogleAuthProvider();
 
