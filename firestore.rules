@@ -94,22 +94,25 @@ service cloud.firestore {
       return data.name is string &&
              data.age is number &&
              data.preferredGenres is list &&
-             data.favoriteAuthors is string &&
              data.interests is string;
     }
 
     /**
      * Validates the schema for a UserProfile document on update.
+     * Allows optional favoriteAuthors.
      */
     function hasValidUpdateDataForProfile() {
       let data = request.resource.data;
-
-      return data.name is string &&
-             data.age is number &&
-             data.preferredGenres is list &&
-             data.favoriteAuthors is string &&
-             data.interests is string;
+      let hasRequiredFields = data.name is string &&
+                              data.age is number && data.age >= 13 &&
+                              data.preferredGenres is list && data.preferredGenres.size() > 0 &&
+                              data.interests is string && data.interests.size() >= 10;
+      
+      let hasOptionalFields = !('favoriteAuthors' in data) || data.favoriteAuthors is string;
+                              
+      return hasRequiredFields && hasOptionalFields;
     }
+
 
     /**
      * Validates the schema for a Book document.
@@ -202,5 +205,3 @@ service cloud.firestore {
     }
   }
 }
-// Force backend redeployment to enable Google Auth.
-// This is a comment to trigger redeployment.

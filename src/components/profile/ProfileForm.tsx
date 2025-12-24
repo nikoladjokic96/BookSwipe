@@ -58,8 +58,8 @@ export default function ProfileForm() {
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: profile || {
-      name: user?.displayName || '',
+    defaultValues: {
+      name: '',
       age: 18,
       favoriteAuthors: '',
       interests: '',
@@ -70,9 +70,20 @@ export default function ProfileForm() {
 
   useEffect(() => {
     if (profile) {
-      form.reset(profile);
+      form.reset({
+        name: profile.name || user?.displayName || '',
+        age: profile.age || 18,
+        favoriteAuthors: profile.favoriteAuthors || '',
+        interests: profile.interests || '',
+        preferredGenres: profile.preferredGenres || [],
+      });
+    } else if (user) {
+        form.reset({
+            ...form.getValues(),
+            name: user.displayName || '',
+        });
     }
-  }, [profile, form.reset]);
+  }, [profile, user, form.reset]);
 
   function onSubmit(data: ProfileFormValues) {
     setProfile(data as UserProfile);

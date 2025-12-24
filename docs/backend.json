@@ -25,13 +25,14 @@
         },
         "age": {
           "type": "number",
-          "description": "The user's age (optional)."
+          "description": "The user's age."
         }
       },
       "required": [
         "id",
         "email",
-        "name"
+        "name",
+        "age"
       ]
     },
     "Book": {
@@ -129,7 +130,6 @@
         "name",
         "age",
         "preferredGenres",
-        "favoriteAuthors",
         "interests"
       ]
     }
