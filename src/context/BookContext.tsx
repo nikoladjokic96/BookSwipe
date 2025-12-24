@@ -30,6 +30,9 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
   
+  // State to track if the initial profile load has completed.
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
   const userProfileRef = useMemoFirebase(() => 
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
     [firestore, user]
@@ -43,14 +46,24 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   );
   const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
   
-  // This effect runs only when a user is confirmed to be logged in and the profile has finished loading
   useEffect(() => {
-    // Condition 1: Don't do anything if the user or profile is still loading.
-    if (isUserLoading || isProfileLoading) {
+    // Once the profile finishes loading for the first time, set isInitialLoad to false.
+    if (!isProfileLoading) {
+      setIsInitialLoad(false);
+    }
+  }, [isProfileLoading]);
+
+  // This effect is now strictly for creating a default profile for new users.
+  useEffect(() => {
+    // CRITICAL GUARD: Only run this logic AFTER the initial load is complete.
+    // This prevents the race condition where we overwrite an existing profile
+    // before it has had time to load.
+    if (isInitialLoad || isUserLoading) {
       return;
     }
     
-    // Condition 2: If we have a user but their profile is truly null/non-existent after loading, create a default one.
+    // Condition: If we have a user, the initial load is done, and their profile is still null,
+    // then it's safe to assume they are a new user and we should create a default profile.
     if (user && profile === null) {
       const defaultProfile: UserProfile = {
           name: user.displayName || 'New User',
@@ -60,13 +73,16 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
           interests: 'space exploration, ancient mysteries, AI philosophy',
       };
       // Save this new default profile to Firestore.
-      setDocumentNonBlocking(userProfileRef!, defaultProfile, { merge: true });
+      if (userProfileRef) {
+        setDocumentNonBlocking(userProfileRef, defaultProfile, { merge: true });
+      }
     }
-  }, [user, profile, isUserLoading, isProfileLoading, userProfileRef]);
+  }, [user, profile, isUserLoading, isInitialLoad, userProfileRef]);
 
 
   const setProfile = (newProfileData: UserProfile) => {
     if (userProfileRef) {
+        // We merge the new data with any existing data, ensuring fields like 'age' are preserved if not in the form.
         setDocumentNonBlocking(userProfileRef, newProfileData, { merge: true });
     }
   };
