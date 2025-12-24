@@ -1,0 +1,73 @@
+import type { Book } from './types';
+
+const API_KEY = process.env.GOOGLE_BOOKS_API_KEY;
+const BASE_URL = 'https://www.googleapis.com/books/v1';
+
+function transformBookData(item: any): Book {
+  const volumeInfo = item.volumeInfo;
+  return {
+    id: item.id,
+    title: volumeInfo.title || 'No Title',
+    author: volumeInfo.authors ? volumeInfo.authors.join(', ') : 'Unknown Author',
+    summary: volumeInfo.description || 'No summary available.',
+    genres: volumeInfo.categories || [],
+    coverImageUrl: volumeInfo.imageLinks?.thumbnail || volumeInfo.imageLinks?.smallThumbnail,
+  };
+}
+
+export async function searchGoogleBooks(query: string): Promise<Book[]> {
+  if (!API_KEY) {
+    console.error('Google Books API key is missing.');
+    return [];
+  }
+  
+  if (!query) {
+    return [];
+  }
+
+  try {
+    const response = await fetch(
+      `${BASE_URL}/volumes?q=${encodeURIComponent(query)}&key=${API_KEY}&maxResults=20`
+    );
+    if (!response.ok) {
+      console.error('Google Books API request failed:', response.statusText);
+      return [];
+    }
+    const data = await response.json();
+    return data.items ? data.items.map(transformBookData) : [];
+  } catch (error) {
+    console.error('Error fetching from Google Books API:', error);
+    return [];
+  }
+}
+
+export async function getRandomBooks(genres: string[]): Promise<Book[]> {
+    if (!API_KEY) {
+        console.error('Google Books API key is missing.');
+        return [];
+    }
+
+    const randomGenre = genres[Math.floor(Math.random() * genres.length)] || 'fiction';
+    const query = `subject:${randomGenre}`;
+
+    try {
+        const response = await fetch(
+        `${BASE_URL}/volumes?q=${encodeURIComponent(
+            query
+        )}&key=${API_KEY}&maxResults=40&orderBy=relevance&printType=books`
+        );
+        if (!response.ok) {
+            console.error('Google Books API request failed:', response.statusText);
+            return [];
+        }
+        const data = await response.json();
+        const books = data.items ? data.items.map(transformBookData) : [];
+        
+        // Shuffle and return a subset
+        return books.sort(() => 0.5 - Math.random()).slice(0, 10);
+
+    } catch (error) {
+        console.error('Error fetching random books from Google Books API:', error);
+        return [];
+    }
+}

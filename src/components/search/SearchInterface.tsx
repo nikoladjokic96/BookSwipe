@@ -1,29 +1,35 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
-import { getBooks } from '@/lib/data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { searchGoogleBooks } from '@/lib/google-books-api';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
-import { Search } from 'lucide-react';
+import { Search, LoaderCircle } from 'lucide-react';
+import type { Book } from '@/lib/types';
+import { useDebounce } from '@/hooks/use-debounce';
 
 const SearchInterface = () => {
   const [query, setQuery] = useState('');
-  const allBooks = useMemo(() => getBooks(), []);
+  const [results, setResults] = useState<Book[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const filteredBooks = useMemo(() => {
-    if (!query) {
-      return [];
+  const debouncedQuery = useDebounce(query, 500);
+
+  const handleSearch = useCallback(async (searchQuery: string) => {
+    if (!searchQuery) {
+      setResults([]);
+      return;
     }
-    const lowercasedQuery = query.toLowerCase();
-    return allBooks.filter(
-      (book) =>
-        book.title.toLowerCase().includes(lowercasedQuery) ||
-        book.author.toLowerCase().includes(lowercasedQuery) ||
-        book.genres.some((genre) => genre.toLowerCase().includes(lowercasedQuery))
-    );
-  }, [query, allBooks]);
+    setIsLoading(true);
+    const books = await searchGoogleBooks(searchQuery);
+    setResults(books);
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    handleSearch(debouncedQuery);
+  }, [debouncedQuery, handleSearch]);
 
   return (
     <div>
@@ -36,38 +42,42 @@ const SearchInterface = () => {
           onChange={(e) => setQuery(e.target.value)}
           className="pl-10 text-lg"
         />
+        {isLoading && (
+            <LoaderCircle className="animate-spin absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        )}
       </div>
 
       <div className="mt-8">
-        {query && filteredBooks.length === 0 && (
+        {debouncedQuery && !isLoading && results.length === 0 && (
           <div className="text-center text-muted-foreground">
-            <p>No results found for "{query}".</p>
+            <p>No results found for "{debouncedQuery}".</p>
           </div>
         )}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredBooks.map((book) => {
-            const coverImage = PlaceHolderImages.find(
-              (img) => img.id === book.coverImageId
-            );
+          {results.map((book) => {
+            const coverImage = book.coverImageUrl;
             return (
               <Card key={book.id} className="flex overflow-hidden">
-                {coverImage && (
+                {coverImage ? (
                   <div className="w-1/3 flex-shrink-0">
                     <Image
-                      src={coverImage.imageUrl}
-                      alt={coverImage.description}
+                      src={coverImage}
+                      alt={`Cover of ${book.title}`}
                       width={200}
                       height={300}
                       className="h-full w-full object-cover"
-                      data-ai-hint={coverImage.imageHint}
                     />
+                  </div>
+                ) : (
+                   <div className="flex w-1/3 flex-shrink-0 items-center justify-center bg-secondary p-2">
+                    <span className="text-center text-xs text-secondary-foreground">{book.title}</span>
                   </div>
                 )}
                 <div className="flex flex-col">
                   <CardHeader>
                     <CardTitle className='font-headline text-xl'>{book.title}</CardTitle>
                     <CardDescription>{book.author}</CardDescription>
-                  </CardHeader>
+  </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-3">{book.summary}</p>
                   </CardContent>

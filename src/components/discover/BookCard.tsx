@@ -1,9 +1,8 @@
 'use client';
 
 import type { Book } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { X, Heart } from 'lucide-react';
 import BookDetailsSheet from './BookDetailsSheet';
 
@@ -23,7 +22,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const startPos = useRef({ x: 0, y: 0 });
 
-  const coverImage = PlaceHolderImages.find((img) => img.id === book.coverImageId);
+  const coverImage = book.coverImageUrl;
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!isTop) return;
@@ -89,15 +88,18 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         style={dynamicStyle}
       >
         <div className="relative h-full w-full select-none overflow-hidden rounded-2xl bg-card shadow-2xl">
-          {coverImage && (
+          {coverImage ? (
             <Image
-              src={coverImage.imageUrl}
-              alt={coverImage.description}
+              src={coverImage}
+              alt={`Cover of ${book.title}`}
               fill
               className="object-cover"
-              data-ai-hint={coverImage.imageHint}
               priority={isTop}
             />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-secondary">
+              <span className="p-4 text-center text-secondary-foreground">{book.title}</span>
+            </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 p-6 text-primary-foreground">

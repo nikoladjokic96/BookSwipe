@@ -1,7 +1,6 @@
 'use client';
 
 import { useBookContext } from '@/context/BookContext';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '../ui/button';
@@ -32,21 +31,22 @@ const LibraryList = () => {
     <>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {likedBooks.map((book) => {
-          const coverImage = PlaceHolderImages.find(
-            (img) => img.id === book.coverImageId
-          );
+          const coverImage = book.coverImageUrl;
           return (
             <Card key={book.id} className="group relative overflow-hidden">
               <CardContent className="p-0">
-                {coverImage && (
+                {coverImage ? (
                   <Image
-                    src={coverImage.imageUrl}
-                    alt={coverImage.description}
+                    src={coverImage}
+                    alt={`Cover of ${book.title}`}
                     width={400}
                     height={600}
                     className="aspect-[2/3] w-full object-cover"
-                    data-ai-hint={coverImage.imageHint}
                   />
+                ) : (
+                   <div className="flex aspect-[2/3] w-full items-center justify-center bg-secondary p-2">
+                    <span className="text-center text-sm text-secondary-foreground">{book.title}</span>
+                  </div>
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70 p-2 opacity-0 transition-opacity group-hover:opacity-100">
                   <Button size="sm" className="w-full" onClick={() => setSelectedBook(book)}>

@@ -6,7 +6,6 @@ import {
   SheetDescription,
 } from '@/components/ui/sheet';
 import type { Book } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { Badge } from '../ui/badge';
 import { useBookContext } from '@/context/BookContext';
@@ -21,21 +20,24 @@ interface BookDetailsSheetProps {
 
 const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps) => {
   const { addLikedBook } = useBookContext();
-  const coverImage = PlaceHolderImages.find((img) => img.id === book.coverImageId);
+  const coverImage = book.coverImageUrl;
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl">
         <div className="mx-auto flex h-full max-w-md flex-col overflow-y-auto">
           <div className="relative -mx-6 h-64">
-            {coverImage && (
-              <Image
-                src={coverImage.imageUrl}
-                alt={coverImage.description}
+            {coverImage ? (
+               <Image
+                src={coverImage}
+                alt={`Cover of ${book.title}`}
                 fill
                 className="object-cover"
-                data-ai-hint={coverImage.imageHint}
               />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-secondary">
+                <span className="p-4 text-center text-secondary-foreground">{book.title}</span>
+              </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
           </div>

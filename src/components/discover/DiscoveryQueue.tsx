@@ -1,7 +1,7 @@
 'use client';
 
 import { useBookContext } from '@/context/BookContext';
-import { getBooks } from '@/lib/data';
+import { getRandomBooks } from '@/lib/google-books-api';
 import type { Book } from '@/lib/types';
 import { Flame } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
@@ -9,24 +9,23 @@ import { Skeleton } from '../ui/skeleton';
 import BookCard from './BookCard';
 
 const DiscoveryQueue = () => {
-  const { addLikedBook } = useBookContext();
+  const { addLikedBook, profile } = useBookContext();
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [key, setKey] = useState(Date.now());
 
-  const fetchRecommendations = useCallback(() => {
+  const fetchRecommendations = useCallback(async () => {
     setIsLoading(true);
     try {
-      const allBooks = getBooks();
-      const shuffledBooks = allBooks.sort(() => 0.5 - Math.random()).slice(0, 10);
-      setBooks(shuffledBooks);
+      const recommendedBooks = await getRandomBooks(profile.preferredGenres);
+      setBooks(recommendedBooks);
     } catch (error) {
       console.error("Failed to fetch books:", error);
-      setBooks(getBooks().sort(() => 0.5 - Math.random()).slice(0, 10));
+      setBooks([]);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [profile.preferredGenres]);
 
   useEffect(() => {
     fetchRecommendations();
@@ -34,10 +33,10 @@ const DiscoveryQueue = () => {
 
 
   const handleSwipe = (book: Book, direction: 'left' | 'right') => {
-    setBooks((prev) => prev.filter((b) => b.id !== book.id));
     if (direction === 'right') {
       addLikedBook(book);
     }
+    setBooks((prev) => prev.filter((b) => b.id !== book.id));
   };
   
   if (isLoading) {

@@ -4,7 +4,7 @@ export type Book = {
   author: string;
   summary: string;
   genres: string[];
-  coverImageId: string;
+  coverImageUrl?: string;
 };
 
 export type UserProfile = {
