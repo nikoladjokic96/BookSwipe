@@ -93,11 +93,11 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         className="absolute inset-0 cursor-grab touch-none"
         style={dynamicStyle}
       >
-        <div className="relative h-full w-full select-none p-4 shadow-2xl">
+        <div className="relative h-full w-full select-none shadow-2xl">
           <div className="relative h-full w-full">
             {/* Book Spine (Top) */}
             <div
-              className="absolute left-[4px] top-0 h-[24px] w-[calc(100%-18px)] rounded-t-md rounded-r-sm bg-white"
+              className="absolute left-[4px] top-0 h-[24px] w-[calc(100%-34px)] rounded-t-md rounded-r-sm bg-white"
               style={{
                 backgroundImage:
                   'linear-gradient(to bottom, #ccc, #ccc 1px, #fff 1px, #fff 2px)',
@@ -110,7 +110,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
 
             {/* Page Edges (Side) */}
             <div
-              className="absolute right-0 top-[10px] h-[calc(100%-20px)] w-[24px] rounded-r-md bg-white"
+              className="absolute right-0 top-[10px] h-[calc(100%-30px)] w-[30px] rounded-r-md bg-white"
               style={{
                 backgroundImage:
                   'linear-gradient(to right, #ccc, #ccc 1px, #fff 1px, #fff 2px)',
@@ -122,7 +122,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
             {/* Book Cover */}
             <div
               className={cn(
-                'relative h-[calc(100%-8px)] w-[calc(100%-8px)] overflow-hidden rounded-md bg-card shadow-lg',
+                'relative h-[calc(100%-20px)] w-[calc(100%-20px)] overflow-hidden rounded-md bg-card shadow-lg',
                 'before:absolute before:bottom-0 before:right-0 before:h-1/3 before:w-1/3',
                 'before:bg-gradient-to-tr before:from-transparent before:via-transparent before:to-primary/50',
                 'before:[border-bottom-left-radius:100%]',
@@ -130,7 +130,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
                 'before:transition-opacity before:duration-300 before:opacity-70 before:content-[\'\']'
               )}
               style={{
-                top: '8px',
+                top: '20px',
               }}
             >
               {coverImage ? (
