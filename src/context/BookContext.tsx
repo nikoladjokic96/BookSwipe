@@ -1,7 +1,7 @@
 'use client';
 
 import type { Book, UserProfile } from '@/lib/types';
-import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useState, useMemo } from 'react';
 import { useCollection, useDoc, useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -29,8 +29,7 @@ const BookContext = createContext<BookContextType | undefined>(undefined);
 export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-
+  
   const userProfileRef = useMemoFirebase(() => 
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
     [firestore, user]
@@ -43,6 +42,28 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     [firestore, user]
   );
   const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
+  
+  // This effect runs only when a user is confirmed to be logged in and the profile has finished loading
+  useEffect(() => {
+    // Condition 1: Don't do anything if the user or profile is still loading.
+    if (isUserLoading || isProfileLoading) {
+      return;
+    }
+    
+    // Condition 2: If we have a user but their profile is truly null/non-existent after loading, create a default one.
+    if (user && profile === null) {
+      const defaultProfile: UserProfile = {
+          name: user.displayName || 'New User',
+          age: null,
+          preferredGenres: ['Science Fiction', 'Mystery'],
+          favoriteAuthors: 'Elara Vance',
+          interests: 'space exploration, ancient mysteries, AI philosophy',
+      };
+      // Save this new default profile to Firestore.
+      setDocumentNonBlocking(userProfileRef!, defaultProfile, { merge: true });
+    }
+  }, [user, profile, isUserLoading, isProfileLoading, userProfileRef]);
+
 
   const setProfile = (newProfileData: UserProfile) => {
     if (userProfileRef) {
@@ -64,39 +85,14 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  useEffect(() => {
-    if (!isProfileLoading) {
-      setIsInitialLoad(false);
-    }
-  }, [isProfileLoading]);
-
-  useEffect(() => {
-    // This condition is now strictly guarded. It will only run if:
-    // 1. The user object is loaded.
-    // 2. The initial profile fetch from Firestore is complete.
-    // 3. A user is logged in.
-    // 4. The result of the fetch is that the profile is truly null.
-    if (!isUserLoading && !isInitialLoad && user && profile === null) {
-        const defaultProfile: UserProfile = {
-            name: user.displayName || 'New User',
-            age: null,
-            preferredGenres: ['Science Fiction', 'Mystery'],
-            favoriteAuthors: 'Elara Vance',
-            interests: 'space exploration, ancient mysteries, AI philosophy',
-        };
-        setProfile(defaultProfile);
-    }
-  }, [isUserLoading, isInitialLoad, user, profile]);
-
-
   const value = {
-    profile: profile,
+    profile,
     setProfile,
     likedBooks: likedBooks || [],
     addLikedBook,
     removeLikedBook,
     allGenres,
-    isLoading: isUserLoading || isInitialLoad || isLibraryLoading,
+    isLoading: isUserLoading || isProfileLoading || isLibraryLoading,
   }
 
   return (
