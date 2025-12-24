@@ -6,9 +6,13 @@ const BASE_URL = 'https://www.googleapis.com/books/v1';
 function transformBookData(item: any): Book {
   const volumeInfo = item.volumeInfo;
   
-  // Prioritize higher resolution images if available
   const imageLinks = volumeInfo.imageLinks;
-  const coverImageUrl = imageLinks?.medium || imageLinks?.large || imageLinks?.thumbnail || imageLinks?.smallThumbnail;
+  let coverImageUrl = imageLinks?.thumbnail || imageLinks?.smallThumbnail;
+
+  if (coverImageUrl) {
+    // Request a higher resolution image by changing the zoom parameter
+    coverImageUrl = coverImageUrl.replace(/&zoom=\d/, '&zoom=0');
+  }
 
   return {
     id: item.id,
