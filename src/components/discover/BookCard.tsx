@@ -6,6 +6,7 @@ import { useState, useRef, useMemo } from 'react';
 import { X, Heart } from 'lucide-react';
 import BookDetailsSheet from './BookDetailsSheet';
 import { generateColorFromText } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 interface BookCardProps {
   book: Book;
@@ -92,37 +93,46 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         className="absolute inset-0 cursor-grab touch-none"
         style={dynamicStyle}
       >
-        <div className="relative h-full w-full select-none rounded-2xl bg-card p-4 shadow-2xl">
-          {/* Book Representation */}
+        <div className="relative h-full w-full select-none p-4 shadow-2xl">
           <div className="relative h-full w-full">
-            {/* Page edges */}
-            <div className="absolute bottom-0 right-0 top-1.5 h-[calc(100%-0.375rem)] w-full rounded-r-lg bg-gray-200"
-                 style={{ 
-                    backgroundImage: 'linear-gradient(to right, #ffffff 1px, transparent 1px)',
-                    backgroundSize: '3px 100%',
-                    right: '-0.2rem',
-                    width: '0.8rem',
-                    top: '0.2rem',
-                    height: 'calc(100% - 0.4rem)',
-                    borderRadius: '0 4px 4px 0',
-                    borderLeft: '1px solid #ccc'
-                 }}
+            {/* Book Spine (Top) */}
+            <div
+              className="absolute left-[4px] top-0 h-[24px] w-[calc(100%-18px)] rounded-t-md rounded-r-sm bg-white"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to bottom, #ccc, #ccc 1px, #fff 1px, #fff 2px)',
+                backgroundSize: '100% 2px',
+                transform: 'skewX(-15deg)',
+                transformOrigin: 'top left',
+                borderTop: '1px solid #aaa',
+              }}
             />
-            <div className="absolute bottom-0 right-0 w-full h-2 bg-gray-200 rounded-b-lg" 
-                 style={{
-                    backgroundImage: 'linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-                    backgroundSize: '100% 3px',
-                    bottom: '-0.2rem',
-                    height: '0.8rem',
-                    right: '0rem',
-                    width: 'calc(100% - 0.6rem)',
-                    borderRadius: '0 0 4px 4px',
-                    borderTop: '1px solid #ccc'
-                 }}
+
+            {/* Page Edges (Side) */}
+            <div
+              className="absolute right-0 top-[10px] h-[calc(100%-20px)] w-[24px] rounded-r-md bg-white"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, #ccc, #ccc 1px, #fff 1px, #fff 2px)',
+                backgroundSize: '2px 100%',
+                borderRight: '1px solid #aaa',
+              }}
             />
 
             {/* Book Cover */}
-            <div className="absolute left-0 top-0 h-full w-full overflow-hidden rounded-lg bg-card shadow-lg">
+            <div
+              className={cn(
+                'relative h-[calc(100%-8px)] w-[calc(100%-8px)] overflow-hidden rounded-md bg-card shadow-lg',
+                'before:absolute before:bottom-0 before:right-0 before:h-1/3 before:w-1/3',
+                'before:bg-gradient-to-tr before:from-transparent before:via-transparent before:to-primary/50',
+                'before:[border-bottom-left-radius:100%]',
+                'before:shadow-[-5px_-5px_10px_rgba(0,0,0,0.3)]',
+                'before:transition-opacity before:duration-300 before:opacity-70 before:content-[\'\']'
+              )}
+              style={{
+                top: '8px',
+              }}
+            >
               {coverImage ? (
                 <Image
                   src={coverImage}
@@ -151,7 +161,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
               </div>
             </div>
           </div>
-          
+
           {/* Swipe Indicators */}
           <div
             className="absolute left-8 top-8 -rotate-[15deg] rounded-lg border-4 border-red-500 p-2 opacity-0"
