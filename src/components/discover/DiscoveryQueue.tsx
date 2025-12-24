@@ -15,6 +15,8 @@ const DiscoveryQueue = () => {
   const [key, setKey] = useState(Date.now());
 
   const fetchRecommendations = useCallback(async () => {
+    if (!profile) return; // Don't fetch if profile is not loaded
+
     setIsLoading(true);
     try {
       const recommendedBooks = await getRandomBooks(profile.preferredGenres);
@@ -25,7 +27,7 @@ const DiscoveryQueue = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [profile.preferredGenres]);
+  }, [profile]); // Depend on the whole profile object
 
   useEffect(() => {
     fetchRecommendations();
