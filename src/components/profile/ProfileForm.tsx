@@ -161,11 +161,16 @@ export default function ProfileForm() {
                         name="preferredGenres"
                         render={({ field }) => {
                           const isChecked = field.value?.includes(item);
+                          const checkboxId = `genre-${item.replace(/\s+/g, '-')}`;
                           return (
-                            <FormItem key={item} className="flex-shrink-0">
+                            <FormItem
+                              key={item}
+                              className="flex-shrink-0"
+                            >
                               <FormControl>
                                 <div>
                                   <Checkbox
+                                    id={checkboxId}
                                     className="sr-only"
                                     checked={isChecked}
                                     onCheckedChange={(checked) => {
@@ -177,7 +182,7 @@ export default function ProfileForm() {
                                         ]);
                                       } else {
                                         field.onChange(
-                                          currentValue?.filter(
+                                          currentValue.filter(
                                             (value) => value !== item
                                           )
                                         );
@@ -185,6 +190,7 @@ export default function ProfileForm() {
                                     }}
                                   />
                                   <FormLabel
+                                    htmlFor={checkboxId}
                                     className={cn(
                                       'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors',
                                       isChecked
