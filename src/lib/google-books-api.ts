@@ -1,3 +1,4 @@
+
 import type { Book } from './types';
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API_KEY;
@@ -10,8 +11,8 @@ function transformBookData(item: any): Book {
   let coverImageUrl = imageLinks?.thumbnail || imageLinks?.smallThumbnail;
 
   if (coverImageUrl) {
-    // Request a higher resolution image by changing the zoom parameter
-    coverImageUrl = coverImageUrl.replace(/&zoom=\d/, '&zoom=0');
+    // Remove the page curl effect for a cleaner image
+    coverImageUrl = coverImageUrl.replace(/&edge=curl/g, '');
   }
 
   return {
