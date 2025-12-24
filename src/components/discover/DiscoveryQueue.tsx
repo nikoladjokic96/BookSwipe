@@ -3,7 +3,7 @@
 import { useBookContext } from '@/context/BookContext';
 import { getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
-import { Flame, Undo2 } from 'lucide-react';
+import { Flame } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Skeleton } from '../ui/skeleton';
 import BookCard from './BookCard';
@@ -11,7 +11,6 @@ import BookCard from './BookCard';
 const DiscoveryQueue = () => {
   const { addLikedBook } = useBookContext();
   const [books, setBooks] = useState<Book[]>([]);
-  const [history, setHistory] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [key, setKey] = useState(Date.now());
 
@@ -21,7 +20,6 @@ const DiscoveryQueue = () => {
       const allBooks = getBooks();
       const shuffledBooks = allBooks.sort(() => 0.5 - Math.random()).slice(0, 10);
       setBooks(shuffledBooks);
-      setHistory([]);
     } catch (error) {
       console.error("Failed to fetch books:", error);
       setBooks(getBooks().sort(() => 0.5 - Math.random()).slice(0, 10));
@@ -32,22 +30,13 @@ const DiscoveryQueue = () => {
 
   useEffect(() => {
     fetchRecommendations();
-  }, [fetchRecommendations]);
+  }, [fetchRecommendations, key]);
 
 
   const handleSwipe = (book: Book, direction: 'left' | 'right') => {
     setBooks((prev) => prev.filter((b) => b.id !== book.id));
-    setHistory((prev) => [book, ...prev]);
     if (direction === 'right') {
       addLikedBook(book);
-    }
-  };
-
-  const handleUndo = () => {
-    if (history.length > 0) {
-      const lastBook = history[0];
-      setHistory((prev) => prev.slice(1));
-      setBooks((prev) => [...prev, lastBook]);
     }
   };
   
@@ -87,16 +76,6 @@ const DiscoveryQueue = () => {
             </button>
           </div>
         )}
-      </div>
-      <div className="mt-4 flex items-center gap-4">
-        <button
-          onClick={handleUndo}
-          disabled={history.length === 0}
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-card text-muted-foreground shadow-md transition-transform duration-200 enabled:hover:scale-110 disabled:opacity-50"
-          aria-label="Undo"
-        >
-          <Undo2 className="h-8 w-8" />
-        </button>
       </div>
     </div>
   );
