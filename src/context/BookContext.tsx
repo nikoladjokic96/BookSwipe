@@ -1,7 +1,7 @@
 'use client';
 
 import type { Book, UserProfile } from '@/lib/types';
-import React, { createContext, useContext, ReactNode, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import { useCollection, useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -62,7 +62,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (!isUserLoading && user && !profile && !isProfileLoading) {
-        // create a default profile
+        // create a default profile if one doesn't exist
         const defaultProfile: UserProfile = {
             name: user.displayName || 'New User',
             age: null,
