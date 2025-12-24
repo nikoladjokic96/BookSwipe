@@ -16,7 +16,7 @@ const allGenres = [
 
 interface BookContextType {
   profile: UserProfile | null;
-  setProfile: (profile: UserProfile) => void;
+  setProfile: (profile: Partial<UserProfile>) => void;
   likedBooks: Book[];
   addLikedBook: (book: Book) => void;
   removeLikedBook: (bookId: string) => void;
@@ -32,17 +32,17 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
 
   const userProfileRef = useMemoFirebase(() =>
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null
-  , [firestore, user]);
+  , [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const libraryColRef = useMemoFirebase(() =>
     firestore && user ? collection(firestore, 'users', user.uid, 'library') : null
-  , [firestore, user]);
+  , [firestore, user?.uid]);
   const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
 
-  const setProfile = (newProfile: UserProfile) => {
+  const setProfile = (newProfileData: Partial<UserProfile>) => {
     if (userProfileRef) {
-        setDocumentNonBlocking(userProfileRef, newProfile, { merge: true });
+        setDocumentNonBlocking(userProfileRef, newProfileData, { merge: true });
     }
   };
 

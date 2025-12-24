@@ -71,8 +71,8 @@ export default function ProfileForm() {
   }, [profile, form]);
 
   function onSubmit(data: ProfileFormValues) {
-    const age = profile?.age || null;
-    setProfile({ ...data, age });
+    // The setProfile function will merge this with existing data in Firestore
+    setProfile(data as UserProfile);
     toast({
       title: 'Profile Updated',
       description: 'Your recommendations will be updated.',
