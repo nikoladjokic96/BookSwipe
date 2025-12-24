@@ -59,13 +59,12 @@ const SearchInterface = () => {
             return (
               <Card key={book.id} className="flex overflow-hidden">
                 {coverImage ? (
-                  <div className="w-1/3 flex-shrink-0">
+                  <div className="relative w-1/3 flex-shrink-0 bg-secondary">
                     <Image
                       src={coverImage}
                       alt={`Cover of ${book.title}`}
-                      width={200}
-                      height={300}
-                      className="h-full w-full object-cover"
+                      fill
+                      className="object-contain"
                     />
                   </div>
                 ) : (

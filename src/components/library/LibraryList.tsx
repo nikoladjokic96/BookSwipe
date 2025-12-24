@@ -44,7 +44,7 @@ const LibraryList = () => {
         {likedBooks.map((book) => {
           const coverImage = book.coverImageUrl;
           return (
-            <Card key={book.id} className="group relative overflow-hidden">
+            <Card key={book.id} className="group relative overflow-hidden bg-secondary">
               <CardContent className="p-0">
                 {coverImage ? (
                   <Image
@@ -52,7 +52,7 @@ const LibraryList = () => {
                     alt={`Cover of ${book.title}`}
                     width={400}
                     height={600}
-                    className="aspect-[2/3] w-full object-cover"
+                    className="aspect-[2/3] w-full object-contain"
                   />
                 ) : (
                    <div className="flex aspect-[2/3] w-full items-center justify-center bg-secondary p-2">

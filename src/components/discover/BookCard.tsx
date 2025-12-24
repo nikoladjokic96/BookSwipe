@@ -93,7 +93,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
               src={coverImage}
               alt={`Cover of ${book.title}`}
               fill
-              className="object-cover"
+              className="object-contain p-4"
               priority={isTop}
             />
           ) : (

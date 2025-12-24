@@ -31,13 +31,13 @@ const BookDetailsSheet = ({ book, isOpen, onOpenChange }: BookDetailsSheetProps)
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="h-[90vh] rounded-t-2xl">
         <div className="mx-auto flex h-full max-w-md flex-col overflow-y-auto">
-          <div className="relative -mx-6 h-64">
+          <div className="relative -mx-6 h-64 bg-secondary">
             {coverImage ? (
                <Image
                 src={coverImage}
                 alt={`Cover of ${book.title}`}
                 fill
-                className="object-cover"
+                className="object-contain"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-secondary">
