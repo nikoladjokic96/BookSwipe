@@ -34,6 +34,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null,
     [firestore, user]
   );
+
   const { data: profile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const libraryColRef = useMemoFirebase(() => 
@@ -44,7 +45,11 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
 
   const setProfile = (newProfileData: Partial<UserProfile>) => {
     if (userProfileRef) {
-        setDocumentNonBlocking(userProfileRef, newProfileData, { merge: true });
+        const dataToSave = {
+            ...newProfileData,
+            age: newProfileData.age ?? profile?.age ?? null,
+        }
+        setDocumentNonBlocking(userProfileRef, dataToSave, { merge: true });
     }
   };
 

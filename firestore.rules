@@ -103,10 +103,13 @@ service cloud.firestore {
      */
     function hasValidUpdateDataForProfile() {
       let data = request.resource.data;
+      let existingData = resource.data;
+
       return data.name is string &&
              data.preferredGenres is list &&
              data.favoriteAuthors is string &&
              data.interests is string &&
+             // Age can be a number or explicitly null. It's optional on update.
              (!data.keys().hasAny(['age']) || data.age is number || data.age == null);
     }
 
