@@ -65,6 +65,7 @@ const SearchInterface = () => {
                       src={coverImage}
                       alt={`Cover of ${book.title}`}
                       fill
+                      sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 15vw"
                       className="object-contain"
                     />
                   </div>
