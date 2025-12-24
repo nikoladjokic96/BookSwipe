@@ -199,3 +199,4 @@ service cloud.firestore {
     }
   }
 }
+// Force backend redeployment to enable Google Auth.
