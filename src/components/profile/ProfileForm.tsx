@@ -153,7 +153,7 @@ export default function ProfileForm() {
                       Select the genres you enjoy the most.
                     </FormDescription>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-4">
                     {allGenres.map((item) => (
                       <FormField
                         key={item}
@@ -170,16 +170,18 @@ export default function ProfileForm() {
                                     checked={isChecked}
                                     onCheckedChange={(checked) => {
                                       const currentValue = field.value || [];
-                                      return checked
-                                        ? field.onChange([
-                                            ...currentValue,
-                                            item,
-                                          ])
-                                        : field.onChange(
-                                            currentValue?.filter(
-                                              (value) => value !== item
-                                            )
-                                          );
+                                      if (checked) {
+                                        field.onChange([
+                                          ...currentValue,
+                                          item,
+                                        ]);
+                                      } else {
+                                        field.onChange(
+                                          currentValue?.filter(
+                                            (value) => value !== item
+                                          )
+                                        );
+                                      }
                                     }}
                                   />
                                   <FormLabel
