@@ -46,17 +46,16 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { data: likedBooks, isLoading: isLibraryLoading } = useCollection<Book>(libraryColRef);
   
   useEffect(() => {
-    if (!isProfileLoading) {
-      setIsInitialLoad(false);
-    }
-  }, [isProfileLoading]);
-
-  useEffect(() => {
-    if (isInitialLoad || isUserLoading || !user) {
+    // This effect now correctly handles the creation of a default profile
+    // only after we know for sure that one doesn't exist for the current user.
+    
+    // We wait until both the user and the profile data have finished their initial loading cycle.
+    if (isUserLoading || isProfileLoading) {
       return;
     }
-    
-    if (profile === null) {
+
+    // If we have a user, but after loading, their profile is null, then we create one.
+    if (user && profile === null) {
       const defaultProfile: UserProfile = {
           name: user.displayName || 'New User',
           age: 18,
@@ -68,7 +67,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
         setDocumentNonBlocking(userProfileRef, defaultProfile, { merge: true });
       }
     }
-  }, [user, profile, isUserLoading, isInitialLoad, userProfileRef]);
+  }, [user, profile, isUserLoading, isProfileLoading, userProfileRef]);
 
 
   const setProfile = (newProfileData: UserProfile) => {
@@ -90,6 +89,9 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
         deleteDocumentNonBlocking(bookRef);
     }
   };
+  
+  // The main loading state for the context now depends on user and profile loading state.
+  const isLoading = isUserLoading || isProfileLoading;
 
   const value = {
     profile,
@@ -98,7 +100,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
     addLikedBook,
     removeLikedBook,
     allGenres,
-    isLoading: isUserLoading || isProfileLoading || isLibraryLoading || isInitialLoad,
+    isLoading: isLoading,
   }
 
   return (
