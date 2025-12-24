@@ -139,12 +139,12 @@ service cloud.firestore {
 
       /**
        * @description Controls access to a user's profile, which is a single document.
-       * @path /users/{userId}/profile
-       * @allow (create) An authenticated user creating their own profile: `auth.uid == 'user_abc'`, creating `/users/user_abc/profile`.
-       * @deny (update) An authenticated user trying to update another's profile: `auth.uid == 'user_123'`, updating `/users/user_abc/profile`.
+       * @path /users/{userId}/profile/{profileId}
+       * @allow (create) An authenticated user creating their own profile: `auth.uid == 'user_abc'`, creating `/users/user_abc/profile/user_abc`.
+       * @deny (update) An authenticated user trying to update another's profile: `auth.uid == 'user_123'`, updating `/users/user_abc/profile/user_abc`.
        * @principle Enforces document ownership within a user's private data tree.
        */
-      match /profile {
+      match /profile/{profileId} {
         allow get, list: if isOwner(userId);
         allow create: if isOwner(userId) && hasValidCreateDataForProfile();
         allow update: if isExistingOwner(userId) && hasValidUpdateDataForProfile();

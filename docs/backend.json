@@ -211,7 +211,7 @@
         }
       },
       {
-        "path": "/users/{userId}/profile",
+        "path": "/users/{userId}/profile/{profileId}",
         "definition": {
           "entityName": "UserProfile",
           "schema": {
@@ -222,6 +222,10 @@
             {
               "name": "userId",
               "description": "The unique identifier for the user."
+            },
+            {
+              "name": "profileId",
+              "description": "The unique identifier for the user profile document."
             }
           ]
         }

@@ -28,7 +28,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const { user, isUserLoading } = useUser();
 
   const userProfileRef = useMemoFirebase(() =>
-    firestore && user ? doc(firestore, 'users', user.uid, 'profile') : null
+    firestore && user ? doc(firestore, 'users', user.uid, 'profile', user.uid) : null
   , [firestore, user]);
   const { data: profile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
