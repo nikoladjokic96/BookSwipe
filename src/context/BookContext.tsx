@@ -2,13 +2,16 @@
 
 import type { Book, UserProfile } from '@/lib/types';
 import React, { createContext, useContext, ReactNode, useEffect, useMemo } from 'react';
-import { getBooks } from '@/lib/data';
 import { useCollection, useDoc, useFirebase, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
-const allGenres = [...new Set(getBooks().flatMap(b => b.genres))];
-allGenres.push('Fiction', 'Non-Fiction', 'Fantasy', 'Science Fiction', 'Mystery', 'Thriller', 'Romance', 'Horror', 'History', 'Biography');
+const allGenres = [
+  "Fiction", "Fantasy", "Science Fiction", "Mystery", "Thriller", "Horror", "Romance", 
+  "History", "Biography", "Non-Fiction", "Adventure", "Children's", "Comics & Graphic Novels", 
+  "Cooking", "Business", "Health & Fitness", "Poetry", "Religion & Spirituality", 
+  "Science & Technology", "Self-Help", "Sports", "Travel", "Young Adult"
+];
 
 
 interface BookContextType {
@@ -69,7 +72,7 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
         };
         setProfile(defaultProfile);
     }
-  }, [isUserLoading, user, profile, isProfileLoading, setProfile]);
+  }, [isUserLoading, user, profile, isProfileLoading]);
 
 
   const value = {
