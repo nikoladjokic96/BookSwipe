@@ -19,10 +19,18 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '../ui/checkbox';
 import { toast } from '@/hooks/use-toast';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
-import { UserProfile } from '@/lib/types';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../ui/card';
+import type { UserProfile } from '@/lib/types';
 import { useEffect } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useUser } from '@/firebase';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, {
@@ -32,19 +40,27 @@ const profileFormSchema = z.object({
   interests: z.string().min(10, {
     message: 'Please describe your interests in at least 10 characters.',
   }),
-  preferredGenres: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: 'You have to select at least one genre.',
-  }),
+  preferredGenres: z
+    .array(z.string())
+    .refine((value) => value.some((item) => item), {
+      message: 'You have to select at least one genre.',
+    }),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export default function ProfileForm() {
   const { profile, setProfile, allGenres, isLoading } = useBookContext();
+  const { user } = useUser();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: profile,
+    defaultValues: profile || {
+      name: user?.displayName || '',
+      favoriteAuthors: '',
+      interests: '',
+      preferredGenres: [],
+    },
     mode: 'onChange',
   });
 
@@ -55,7 +71,8 @@ export default function ProfileForm() {
   }, [profile, form]);
 
   function onSubmit(data: ProfileFormValues) {
-    setProfile(data as UserProfile);
+    const age = profile?.age || null;
+    setProfile({ ...data, age });
     toast({
       title: 'Profile Updated',
       description: 'Your recommendations will be updated.',
@@ -64,10 +81,10 @@ export default function ProfileForm() {
 
   if (isLoading) {
     return (
-       <div className="flex h-64 w-full items-center justify-center">
+      <div className="flex h-64 w-full items-center justify-center">
         <LoaderCircle className="h-12 w-12 animate-spin text-primary" />
       </div>
-    )
+    );
   }
 
   return (
@@ -77,7 +94,7 @@ export default function ProfileForm() {
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
           </CardHeader>
-          <CardContent className='space-y-4'>
+          <CardContent className="space-y-4">
             <FormField
               control={form.control}
               name="name"
@@ -98,16 +115,17 @@ export default function ProfileForm() {
                 <FormItem>
                   <FormLabel>Favorite Authors</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., J.R.R. Tolkien, Jane Austen" {...field} />
+                    <Input
+                      placeholder="e.g., J.R.R. Tolkien, Jane Austen"
+                      {...field}
+                    />
                   </FormControl>
-                   <FormDescription>
-                    Separate authors by commas.
-                  </FormDescription>
+                  <FormDescription>Separate authors by commas.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="interests"
               render={({ field }) => (
@@ -135,41 +153,52 @@ export default function ProfileForm() {
                       Select the genres you enjoy the most.
                     </FormDescription>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                  {allGenres.map((item) => (
-                    <FormField
-                      key={item}
-                      control={form.control}
-                      name="preferredGenres"
-                      render={({ field }) => {
-                        return (
-                          <FormItem
-                            key={item}
-                            className="flex flex-row items-start space-x-3 space-y-0"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value?.includes(item)}
-                                onCheckedChange={(checked) => {
-                                  const currentValue = field.value || [];
-                                  return checked
-                                    ? field.onChange([...currentValue, item])
-                                    : field.onChange(
-                                        currentValue?.filter(
-                                          (value) => value !== item
-                                        )
-                                      );
-                                }}
-                              />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              {item}
-                            </FormLabel>
-                          </FormItem>
-                        );
-                      }}
-                    />
-                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    {allGenres.map((item) => (
+                      <FormField
+                        key={item}
+                        control={form.control}
+                        name="preferredGenres"
+                        render={({ field }) => {
+                          const isChecked = field.value?.includes(item);
+                          return (
+                            <FormItem key={item} className="flex-shrink-0">
+                              <FormControl>
+                                <>
+                                  <Checkbox
+                                    className="sr-only"
+                                    checked={isChecked}
+                                    onCheckedChange={(checked) => {
+                                      const currentValue = field.value || [];
+                                      return checked
+                                        ? field.onChange([
+                                            ...currentValue,
+                                            item,
+                                          ])
+                                        : field.onChange(
+                                            currentValue?.filter(
+                                              (value) => value !== item
+                                            )
+                                          );
+                                    }}
+                                  />
+                                  <FormLabel
+                                    className={cn(
+                                      'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                                      isChecked
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'border-border bg-transparent hover:bg-accent hover:text-accent-foreground'
+                                    )}
+                                  >
+                                    {item}
+                                  </FormLabel>
+                                </>
+                              </FormControl>
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    ))}
                   </div>
                   <FormMessage />
                 </FormItem>
