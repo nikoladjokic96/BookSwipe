@@ -93,16 +93,16 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         className="absolute inset-0 cursor-grab touch-none flex items-center justify-center"
         style={dynamicStyle}
       >
-        <div className="relative h-full max-h-[600px] w-full max-w-[360px] aspect-[3/5] select-none rounded-lg bg-card shadow-lg">
+        <div className="relative h-full max-h-[400px] w-full max-w-[266px] aspect-[2/3] select-none rounded-lg bg-card shadow-lg">
           {/* Cover */}
-          <div className="relative h-full w-full overflow-hidden rounded-lg bg-muted flex items-center justify-center">
+          <div className="relative h-full w-full aspect-[2/3] overflow-hidden rounded-lg bg-muted flex items-center justify-center">
             {coverImage ? (
               <Image
                 src={coverImage}
                 alt={`Cover of ${book.title}`}
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-contain"
+                sizes="(max-width: 500px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="object-cover"
                 priority={isTop}
                 draggable={false}
               />
