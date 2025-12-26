@@ -10,7 +10,7 @@ import BookCard from './BookCard';
 import { Button } from '../ui/button';
 
 const DiscoveryQueue = () => {
-  const { addLikedBook, profile, allGenres } = useBookContext();
+  const { addLikedBook, profile, likedBooks } = useBookContext();
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [seenBookIds, setSeenBookIds] = useState<Set<string>>(new Set());
@@ -52,16 +52,15 @@ const DiscoveryQueue = () => {
     try {
       let newBooks: Book[] = [];
       let attempts = 0;
+      const libraryBookIds = new Set(likedBooks.map(b => b.id));
 
-      while(newBooks.length === 0 && attempts < queryQueue.current.length) {
+      while(newBooks.length === 0 && attempts < queryQueue.current.length * 2) { // Increased attempts to allow cycling
         if(exhaustedLastQuery.current) {
-           // Move to the next query in the queue
            const nextQuery = queryQueue.current.shift();
            if (!nextQuery) {
               setIsOutOfBooks(true);
               break;
            }
-           // Put it at the back of the queue to cycle through
            queryQueue.current.push(nextQuery);
         }
 
@@ -74,12 +73,14 @@ const DiscoveryQueue = () => {
           fetchedRecommendedBooks = await getRandomBooks([currentQuery.value]);
         }
         
-        const filteredBooks = fetchedRecommendedBooks.filter(book => !seenBookIds.has(book.id));
+        const allSeenIds = new Set([...seenBookIds, ...libraryBookIds]);
+        const filteredBooks = fetchedRecommendedBooks.filter(book => !allSeenIds.has(book.id));
+        
         if(filteredBooks.length > 0) {
             newBooks = filteredBooks;
             exhaustedLastQuery.current = false;
         } else {
-            exhaustedLastQuery.current = true; // This query is exhausted, move to next
+            exhaustedLastQuery.current = true;
         }
         attempts++;
       }
@@ -98,7 +99,7 @@ const DiscoveryQueue = () => {
       setIsLoading(false);
       isFetching.current = false;
     }
-  }, [profile, seenBookIds, buildQueryQueue]);
+  }, [profile, seenBookIds, buildQueryQueue, likedBooks]);
 
   useEffect(() => {
     if (profile && books.length === 0 && !isFetching.current) {
@@ -133,7 +134,7 @@ const DiscoveryQueue = () => {
 
   return (
     <div className="flex h-[calc(100vh-80px)] flex-col items-center justify-center">
-      <div className="relative h-[85%] w-full max-w-sm">
+      <div className="relative h-full max-h-[600px] w-full max-w-[360px] aspect-[3/5]">
         {books.length > 0 ? (
           books.map((book, index) => (
             <BookCard
