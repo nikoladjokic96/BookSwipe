@@ -23,6 +23,7 @@ const DiscoveryQueue = () => {
   const buildQueryQueue = useCallback(() => {
     if (!profile) return;
     
+    // Prioritize authors, then genres
     const authorQueries = (profile.favoriteAuthors || []).map(author => ({ type: 'author' as const, value: author }));
     const genreQueries = (profile.preferredGenres || []).map(genre => ({ type: 'genre' as const, value: genre }));
     
@@ -73,7 +74,9 @@ const DiscoveryQueue = () => {
           fetchedRecommendedBooks = await getRandomBooks([currentQuery.value]);
         }
         
-        const allSeenIds = new Set([...seenBookIds, ...libraryBookIds]);
+        // Ensure we don't add books that are already seen, in the library, or currently in the queue
+        const currentBookIds = new Set(books.map(b => b.id));
+        const allSeenIds = new Set([...seenBookIds, ...libraryBookIds, ...currentBookIds]);
         const filteredBooks = fetchedRecommendedBooks.filter(book => !allSeenIds.has(book.id));
         
         if(filteredBooks.length > 0) {
@@ -99,7 +102,7 @@ const DiscoveryQueue = () => {
       setIsLoading(false);
       isFetching.current = false;
     }
-  }, [profile, seenBookIds, buildQueryQueue, likedBooks]);
+  }, [profile, seenBookIds, buildQueryQueue, likedBooks, books]);
 
   useEffect(() => {
     if (profile && books.length === 0 && !isFetching.current) {
