@@ -118,13 +118,18 @@ service cloud.firestore {
 
     /**
      * Validates the schema for a Book document.
+     * The coverImageUrl is optional.
      */
     function hasValidDataForBook() {
         let data = request.resource.data;
-        return data.id is string &&
-               data.title is string &&
-               data.author is string &&
-               data.summary is string;
+        let hasRequiredFields = data.id is string &&
+                                data.title is string &&
+                                data.author is string &&
+                                data.summary is string;
+        
+        let hasOptionalFields = !('coverImageUrl' in data) || (data.coverImageUrl is string);
+
+        return hasRequiredFields && hasOptionalFields;
     }
 
 

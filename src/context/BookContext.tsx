@@ -50,7 +50,17 @@ export const BookProvider = ({ children }: { children: ReactNode }) => {
   const addLikedBook = (book: Book) => {
     if (firestore && user) {
         const bookRef = doc(firestore, 'users', user.uid, 'library', book.id);
-        setDoc(bookRef, book, {});
+        
+        // Create a copy of the book object to avoid mutating the original
+        const bookToSave = { ...book };
+
+        // Firestore does not allow `undefined` values.
+        // If coverImageUrl is undefined, delete it from the object before saving.
+        if (bookToSave.coverImageUrl === undefined) {
+          delete bookToSave.coverImageUrl;
+        }
+
+        setDoc(bookRef, bookToSave, {});
     }
   };
 
