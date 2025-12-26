@@ -110,7 +110,7 @@ service cloud.firestore {
                               data.preferredGenres is list && data.preferredGenres.size() > 0 &&
                               data.interests is string && data.interests.size() >= 10;
       
-      let hasOptionalFields = !('favoriteAuthors' in data) || data.favoriteAuthors is string;
+      let hasOptionalFields = !('favoriteAuthors' in data) || (data.favoriteAuthors is list);
                               
       return hasRequiredFields && hasOptionalFields;
     }
@@ -154,7 +154,7 @@ service cloud.firestore {
        */
       match /profile/{profileId} {
         allow get, list: if isOwner(userId);
-        allow create: if hasValidCreateDataForProfile(userId, profileId);
+        allow create: if isOwner(userId) && hasValidCreateDataForProfile(userId, profileId);
         allow update: if isExistingOwner(userId) && hasValidUpdateDataForProfile();
         allow delete: if isExistingOwner(userId);
       }

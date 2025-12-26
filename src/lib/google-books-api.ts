@@ -91,3 +91,46 @@ export async function getRandomBooks(genres: string[]): Promise<Book[]> {
         return [];
     }
 }
+
+export async function searchAuthors(query: string): Promise<string[]> {
+  if (!API_KEY) {
+    console.error('Google Books API key is missing.');
+    return [];
+  }
+  if (!query) {
+    return [];
+  }
+
+  try {
+    const response = await fetch(
+      `${BASE_URL}/volumes?q=inauthor:"${encodeURIComponent(
+        query
+      )}"&key=${API_KEY}&maxResults=10&printType=books&fields=items/volumeInfo/authors`
+    );
+
+    if (!response.ok) {
+      console.error('Google Books API request failed for authors:', response.statusText);
+      return [];
+    }
+
+    const data = await response.json();
+    if (!data.items) {
+      return [];
+    }
+
+    const allAuthors = data.items.flatMap((item: any) => item.volumeInfo.authors || []);
+    // Filter out authors that don't include the query and then get unique authors
+    const uniqueAuthors = [
+      ...new Set(
+        allAuthors.filter((author: string) =>
+          author.toLowerCase().includes(query.toLowerCase())
+        )
+      ),
+    ];
+    
+    return uniqueAuthors.slice(0, 5); // Return top 5 unique results
+  } catch (error) {
+    console.error('Error fetching authors from Google Books API:', error);
+    return [];
+  }
+}

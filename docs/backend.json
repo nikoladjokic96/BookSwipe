@@ -118,8 +118,11 @@
           }
         },
         "favoriteAuthors": {
-          "type": "string",
-          "description": "The user's favorite author."
+          "type": "array",
+          "description": "The user's favorite authors.",
+          "items": {
+            "type": "string"
+          }
         },
         "interests": {
             "type": "string",

@@ -31,6 +31,7 @@ import { useEffect } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
+import { AuthorSearch } from './AuthorSearch';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, {
@@ -39,7 +40,7 @@ const profileFormSchema = z.object({
   age: z.coerce.number().min(13, {
     message: 'You must be at least 13 years old.',
   }),
-  favoriteAuthors: z.string().optional(),
+  favoriteAuthors: z.array(z.string()).optional(),
   interests: z.string().min(10, {
     message: 'Please describe your interests in at least 10 characters.',
   }),
@@ -61,7 +62,7 @@ export default function ProfileForm() {
     defaultValues: {
       name: '',
       age: 18,
-      favoriteAuthors: '',
+      favoriteAuthors: [],
       interests: '',
       preferredGenres: [],
     },
@@ -138,12 +139,14 @@ export default function ProfileForm() {
                 <FormItem>
                   <FormLabel>Favorite Authors</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="e.g., J.R.R. Tolkien, Jane Austen"
-                      {...field}
-                    />
+                     <AuthorSearch
+                        value={field.value ?? []}
+                        onChange={field.onChange}
+                      />
                   </FormControl>
-                  <FormDescription>Separate authors by commas.</FormDescription>
+                  <FormDescription>
+                    Search for authors and add them to your list.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
