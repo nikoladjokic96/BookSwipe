@@ -90,39 +90,38 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onClick={handleClick}
-        className="absolute inset-0 cursor-grab touch-none"
+        className="absolute inset-0 cursor-grab touch-none flex items-center justify-center"
         style={dynamicStyle}
       >
-        <div className="relative h-full w-full select-none rounded-lg bg-card">
+        <div className="relative h-full max-h-[600px] w-full max-w-[360px] aspect-[3/5] select-none rounded-lg bg-card shadow-lg">
           {/* Cover */}
           <div className="relative h-full w-full overflow-hidden rounded-lg bg-muted">
             {coverImage ? (
-                <Image
+              <Image
                 src={coverImage}
                 alt={`Cover of ${book.title}`}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 className="object-contain"
                 priority={isTop}
-                />
+              />
             ) : (
-                <div
+              <div
                 className="flex h-full w-full items-center justify-center p-4"
                 style={{ backgroundColor: placeholderColor }}
-                >
+              >
                 <span className="text-center font-bold text-white drop-shadow-lg">
-                    {book.title}
+                  {book.title}
                 </span>
-                </div>
+              </div>
             )}
             <div className="absolute inset-x-0 bottom-0 bg-background/50 p-4 backdrop-blur-sm">
-                <h3 className="font-headline text-2xl font-bold text-foreground truncate">
+              <h3 className="font-headline text-2xl font-bold text-foreground truncate">
                 {book.title}
-                </h3>
-                <p className="text-md text-foreground/80 truncate">{book.author}</p>
+              </h3>
+              <p className="text-md text-foreground/80 truncate">{book.author}</p>
             </div>
           </div>
-          
 
           {/* Swipe Indicators */}
           <div
