@@ -16,27 +16,50 @@ const DiscoveryQueue = () => {
   const [seenBookIds, setSeenBookIds] = useState<Set<string>>(new Set());
   const [isOutOfBooks, setIsOutOfBooks] = useState(false);
   const isFetching = useRef(false);
+  const searchMode = useRef<'genre' | 'author'>('genre');
 
-  const fetchRecommendations = useCallback(async (useAllGenres = false) => {
+  const fetchRecommendations = useCallback(async (forceAllGenres = false) => {
     if (!profile || isFetching.current) return;
-
+  
     isFetching.current = true;
     setIsLoading(true);
     setIsOutOfBooks(false);
-
+  
     try {
-      const genresToFetch = useAllGenres ? allGenres : profile.preferredGenres;
-      let recommendedBooks = await getRandomBooks(genresToFetch);
+      let recommendedBooks: Book[] = [];
+      const hasFavoriteAuthors = profile.favoriteAuthors && profile.favoriteAuthors.length > 0;
+  
+      // Alternate between searching by genre and by author if authors are available
+      if (hasFavoriteAuthors && searchMode.current === 'author') {
+        const randomAuthor = profile.favoriteAuthors![Math.floor(Math.random() * profile.favoriteAuthors!.length)];
+        recommendedBooks = await getRandomBooks([], randomAuthor);
+        searchMode.current = 'genre'; // Switch to genre for next fetch
+      } else {
+        const genresToFetch = forceAllGenres ? allGenres : profile.preferredGenres;
+        recommendedBooks = await getRandomBooks(genresToFetch);
+        if (hasFavoriteAuthors) {
+          searchMode.current = 'author'; // Switch to author for next fetch
+        }
+      }
       
       const newBooks = recommendedBooks.filter(book => !seenBookIds.has(book.id));
       
-      if (newBooks.length === 0) {
+      if (newBooks.length === 0 && books.length === 0) {
         setIsOutOfBooks(true);
-        setBooks([]);
+        // If we found no books, try the other search mode immediately
+        if (hasFavoriteAuthors) {
+            const fallbackGenres = forceAllGenres ? allGenres : profile.preferredGenres;
+            const fallbackBooks = await getRandomBooks(fallbackGenres);
+            const finalNewBooks = fallbackBooks.filter(book => !seenBookIds.has(book.id));
+            if(finalNewBooks.length > 0){
+                 setBooks(prevBooks => [...prevBooks, ...finalNewBooks]);
+                 setIsOutOfBooks(false);
+            }
+        }
       } else {
         setBooks(prevBooks => [...prevBooks, ...newBooks]);
       }
-
+  
     } catch (error) {
       console.error("Failed to fetch books:", error);
       setBooks([]);
@@ -44,20 +67,13 @@ const DiscoveryQueue = () => {
       setIsLoading(false);
       isFetching.current = false;
     }
-  }, [profile, seenBookIds, allGenres]);
+  }, [profile, seenBookIds, allGenres, books.length]);
 
   useEffect(() => {
-    if (profile) {
+    if (profile && books.length === 0 && !isFetching.current && !isLoading) {
       fetchRecommendations();
     }
-  }, [profile]);
-
-  useEffect(() => {
-    // If books are empty, not currently loading, and we haven't hit the "out of books" state, fetch more.
-    if (books.length === 0 && !isLoading && !isFetching.current && !isOutOfBooks && profile) {
-      fetchRecommendations();
-    }
-  }, [books.length, isLoading, isOutOfBooks, fetchRecommendations, profile]);
+  }, [profile, books.length, isLoading, fetchRecommendations]);
 
   const handleSwipe = (book: Book, direction: 'left' | 'right') => {
     if (direction === 'right') {
@@ -102,21 +118,21 @@ const DiscoveryQueue = () => {
                   {isOutOfBooks ? (
                     <>
                       <p className="mb-6 text-muted-foreground">
-                        You've seen all recommendations for your preferred genres.
+                        You've seen all recommendations for your preferences.
                       </p>
                       <div className="flex flex-col gap-4">
                         <Button
                           onClick={() => fetchRecommendations(true)}
                           className="w-full"
                         >
-                          Widen Search to All Genres
+                          Widen Search
                         </Button>
                         <Button
                           onClick={() => fetchRecommendations()}
                           variant="outline"
                           className="w-full"
                         >
-                          Refresh My Genres
+                          Refresh Recommendations
                         </Button>
                       </div>
                     </>

@@ -51,24 +51,36 @@ export async function searchGoogleBooks(query: string): Promise<Book[]> {
   }
 }
 
-export async function getRandomBooks(genres: string[]): Promise<Book[]> {
+export async function getRandomBooks(genres: string[], author?: string): Promise<Book[]> {
     if (!API_KEY) {
         console.error('Google Books API key is missing.');
         return [];
     }
 
-    if (genres.length === 0) {
-        genres = ['fiction']; // Fallback to a default genre
+    let queryParts: string[] = [];
+
+    if (author) {
+        queryParts.push(`inauthor:"${author}"`);
     }
 
-    // Pick one random genre from the list to get a better variety of books
-    const randomGenre = genres[Math.floor(Math.random() * genres.length)];
-    const query = `subject:"${randomGenre}"`;
+    if (genres.length > 0) {
+        // Pick one random genre from the list to get a better variety of books
+        const randomGenre = genres[Math.floor(Math.random() * genres.length)];
+        if(randomGenre) {
+          queryParts.push(`subject:"${randomGenre}"`);
+        }
+    }
+
+    if(queryParts.length === 0) {
+      queryParts.push('subject:"fiction"'); // Fallback to a default genre
+    }
+    
+    const query = queryParts.join('+');
     
     // Fetch from a random starting point to get more variety.
     // Google Books API can be inconsistent with totalItems, so we'll pick a reasonable range.
     // Max startIndex is around 950-999 for many queries. Let's use a safe upper bound.
-    const randomStartIndex = Math.floor(Math.random() * 200);
+    const randomStartIndex = Math.floor(Math.random() * 50);
 
     try {
         const response = await fetch(
@@ -77,7 +89,7 @@ export async function getRandomBooks(genres: string[]): Promise<Book[]> {
             )}&key=${API_KEY}&maxResults=40&startIndex=${randomStartIndex}&orderBy=relevance&printType=books`
         );
         if (!response.ok) {
-            console.error('Google Books API request failed:', response.statusText);
+            console.error('Google Books API request failed:', response.statusText, await response.text());
             return [];
         }
         const data = await response.json();
