@@ -16,48 +16,79 @@ const DiscoveryQueue = () => {
   const [seenBookIds, setSeenBookIds] = useState<Set<string>>(new Set());
   const [isOutOfBooks, setIsOutOfBooks] = useState(false);
   const isFetching = useRef(false);
-  const searchMode = useRef<'genre' | 'author'>('genre');
+  const queryQueue = useRef<({type: 'author', value: string} | {type: 'genre', value: string})[]>([]);
+  const exhaustedLastQuery = useRef(true);
 
-  const fetchRecommendations = useCallback(async (forceAllGenres = false) => {
-    if (!profile || isFetching.current) return;
-  
+
+  const buildQueryQueue = useCallback(() => {
+    if (!profile) return;
+    
+    const authorQueries = (profile.favoriteAuthors || []).map(author => ({ type: 'author' as const, value: author }));
+    const genreQueries = (profile.preferredGenres || []).map(genre => ({ type: 'genre' as const, value: genre }));
+    
+    queryQueue.current = [...authorQueries, ...genreQueries];
+  }, [profile]);
+
+  useEffect(() => {
+    buildQueryQueue();
+  }, [buildQueryQueue]);
+
+
+  const fetchRecommendations = useCallback(async (forceReset = false) => {
+    if (isFetching.current || !profile) return;
+    if (queryQueue.current.length === 0 && !forceReset) {
+      setIsOutOfBooks(true);
+      return;
+    }
+
     isFetching.current = true;
     setIsLoading(true);
-    setIsOutOfBooks(false);
-  
+
+    if (forceReset) {
+      buildQueryQueue();
+      exhaustedLastQuery.current = true;
+    }
+
     try {
-      let recommendedBooks: Book[] = [];
-      const hasFavoriteAuthors = profile.favoriteAuthors && profile.favoriteAuthors.length > 0;
-  
-      // Alternate between searching by genre and by author if authors are available
-      if (hasFavoriteAuthors && searchMode.current === 'author') {
-        const randomAuthor = profile.favoriteAuthors![Math.floor(Math.random() * profile.favoriteAuthors!.length)];
-        recommendedBooks = await getRandomBooks([], randomAuthor);
-        searchMode.current = 'genre'; // Switch to genre for next fetch
-      } else {
-        const genresToFetch = forceAllGenres ? allGenres : profile.preferredGenres;
-        recommendedBooks = await getRandomBooks(genresToFetch);
-        if (hasFavoriteAuthors) {
-          searchMode.current = 'author'; // Switch to author for next fetch
+      let newBooks: Book[] = [];
+      let attempts = 0;
+
+      while(newBooks.length === 0 && attempts < queryQueue.current.length) {
+        if(exhaustedLastQuery.current) {
+           // Move to the next query in the queue
+           const nextQuery = queryQueue.current.shift();
+           if (!nextQuery) {
+              setIsOutOfBooks(true);
+              break;
+           }
+           // Put it at the back of the queue to cycle through
+           queryQueue.current.push(nextQuery);
         }
+
+        const currentQuery = queryQueue.current[queryQueue.current.length - 1];
+        let fetchedRecommendedBooks: Book[] = [];
+
+        if (currentQuery.type === 'author') {
+          fetchedRecommendedBooks = await getRandomBooks([], currentQuery.value);
+        } else {
+          fetchedRecommendedBooks = await getRandomBooks([currentQuery.value]);
+        }
+        
+        const filteredBooks = fetchedRecommendedBooks.filter(book => !seenBookIds.has(book.id));
+        if(filteredBooks.length > 0) {
+            newBooks = filteredBooks;
+            exhaustedLastQuery.current = false;
+        } else {
+            exhaustedLastQuery.current = true; // This query is exhausted, move to next
+        }
+        attempts++;
       }
       
-      const newBooks = recommendedBooks.filter(book => !seenBookIds.has(book.id));
-      
-      if (newBooks.length === 0 && books.length === 0) {
-        setIsOutOfBooks(true);
-        // If we found no books, try the other search mode immediately
-        if (hasFavoriteAuthors) {
-            const fallbackGenres = forceAllGenres ? allGenres : profile.preferredGenres;
-            const fallbackBooks = await getRandomBooks(fallbackGenres);
-            const finalNewBooks = fallbackBooks.filter(book => !seenBookIds.has(book.id));
-            if(finalNewBooks.length > 0){
-                 setBooks(prevBooks => [...prevBooks, ...finalNewBooks]);
-                 setIsOutOfBooks(false);
-            }
-        }
-      } else {
+      if (newBooks.length > 0) {
         setBooks(prevBooks => [...prevBooks, ...newBooks]);
+        setIsOutOfBooks(false);
+      } else {
+        setIsOutOfBooks(true);
       }
   
     } catch (error) {
@@ -67,7 +98,7 @@ const DiscoveryQueue = () => {
       setIsLoading(false);
       isFetching.current = false;
     }
-  }, [profile, seenBookIds, allGenres, books.length]);
+  }, [profile, seenBookIds, buildQueryQueue]);
 
   useEffect(() => {
     if (profile && books.length === 0 && !isFetching.current) {
@@ -90,7 +121,7 @@ const DiscoveryQueue = () => {
     }
   }, [books.length, profile, fetchRecommendations]);
 
-  if (isLoading && books.length === 0) {
+  if (isLoading && books.length === 0 && !isOutOfBooks) {
     return (
       <div className="relative mx-auto h-[calc(100vh-80px)] max-w-sm overflow-hidden p-4">
         <div className="relative h-full w-full select-none rounded-lg bg-card shadow-lg">
@@ -134,14 +165,7 @@ const DiscoveryQueue = () => {
                           onClick={() => fetchRecommendations(true)}
                           className="w-full"
                         >
-                          Widen Search
-                        </Button>
-                        <Button
-                          onClick={() => fetchRecommendations()}
-                          variant="outline"
-                          className="w-full"
-                        >
-                          Refresh Recommendations
+                          Start Over
                         </Button>
                       </div>
                     </>

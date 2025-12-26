@@ -71,7 +71,10 @@ export default function ProfileForm() {
 
   useEffect(() => {
     if (profile) {
-      form.reset(profile);
+      form.reset({
+        ...profile,
+        favoriteAuthors: profile.favoriteAuthors ?? [], // Ensure it's an array
+      });
     } else if (user) {
         form.reset({
             ...form.getValues(),
