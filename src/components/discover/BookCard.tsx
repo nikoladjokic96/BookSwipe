@@ -93,16 +93,16 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
         className="absolute inset-0 cursor-grab touch-none"
         style={dynamicStyle}
       >
-        <div className="relative h-full w-full select-none rounded-lg shadow-lg">
+        <div className="relative h-full w-full select-none rounded-lg bg-card">
           {/* Cover */}
-          <div className="relative h-full w-full overflow-hidden rounded-lg bg-card">
+          <div className="relative h-full w-full overflow-hidden rounded-lg bg-muted">
             {coverImage ? (
                 <Image
                 src={coverImage}
                 alt={`Cover of ${book.title}`}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-cover"
+                className="object-contain"
                 priority={isTop}
                 />
             ) : (
@@ -115,12 +115,11 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
                 </span>
                 </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute bottom-0 left-0 p-6 text-primary-foreground">
-                <h3 className="font-headline text-3xl font-bold drop-shadow-lg">
+            <div className="absolute inset-x-0 bottom-0 bg-background/50 p-4 backdrop-blur-sm">
+                <h3 className="font-headline text-2xl font-bold text-foreground truncate">
                 {book.title}
                 </h3>
-                <p className="text-lg drop-shadow-md">{book.author}</p>
+                <p className="text-md text-foreground/80 truncate">{book.author}</p>
             </div>
           </div>
           
