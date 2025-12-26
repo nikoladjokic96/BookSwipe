@@ -64,12 +64,17 @@ export async function getRandomBooks(genres: string[]): Promise<Book[]> {
     // Pick one random genre from the list to get a better variety of books
     const randomGenre = genres[Math.floor(Math.random() * genres.length)];
     const query = `subject:"${randomGenre}"`;
+    
+    // Fetch from a random starting point to get more variety.
+    // Google Books API can be inconsistent with totalItems, so we'll pick a reasonable range.
+    // Max startIndex is around 950-999 for many queries. Let's use a safe upper bound.
+    const randomStartIndex = Math.floor(Math.random() * 200);
 
     try {
         const response = await fetch(
             `${BASE_URL}/volumes?q=${encodeURIComponent(
                 query
-            )}&key=${API_KEY}&maxResults=40&orderBy=relevance&printType=books`
+            )}&key=${API_KEY}&maxResults=40&startIndex=${randomStartIndex}&orderBy=relevance&printType=books`
         );
         if (!response.ok) {
             console.error('Google Books API request failed:', response.statusText);
