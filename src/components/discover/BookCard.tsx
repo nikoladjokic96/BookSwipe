@@ -95,7 +95,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
       >
         <div className="relative h-full max-h-[600px] w-full max-w-[360px] aspect-[3/5] select-none rounded-lg bg-card shadow-lg">
           {/* Cover */}
-          <div className="relative h-full w-full overflow-hidden rounded-lg bg-muted">
+          <div className="relative h-full w-full overflow-hidden rounded-lg bg-muted flex items-center justify-center">
             {coverImage ? (
               <Image
                 src={coverImage}
@@ -104,6 +104,7 @@ const BookCard = ({ book, onSwipe, isTop, zIndex }: BookCardProps) => {
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 className="object-contain"
                 priority={isTop}
+                draggable={false}
               />
             ) : (
               <div
