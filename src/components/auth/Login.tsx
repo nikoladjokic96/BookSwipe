@@ -40,6 +40,7 @@ export default function Login() {
           id: user.uid,
           email: user.email,
           name: user.displayName || 'New User',
+          age: 18
         }, { merge: true });
 
         const profileRef = doc(firestore, 'users', user.uid, 'profile', user.uid);
@@ -47,7 +48,7 @@ export default function Login() {
           name: user.displayName || 'New User',
           age: 18,
           preferredGenres: ['Science Fiction', 'Mystery'],
-          favoriteAuthors: 'Elara Vance',
+          favoriteAuthors: ['Elara Vance'],
           interests: 'space exploration, ancient mysteries, AI philosophy',
         };
         await setDoc(profileRef, defaultProfile);

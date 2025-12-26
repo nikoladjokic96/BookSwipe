@@ -20,6 +20,9 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
   const [isFocused, setIsFocused] = useState(false);
   const debouncedQuery = useDebounce(inputValue, 300);
   const containerRef = useRef<HTMLDivElement>(null);
+  
+  // Ensure value is always an array
+  const currentAuthors = Array.isArray(value) ? value : [];
 
   useEffect(() => {
     const fetchAuthors = async () => {
@@ -27,14 +30,14 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
         setIsLoading(true);
         const authors = await searchAuthors(debouncedQuery);
         // Exclude authors that have already been selected
-        setSuggestions(authors.filter(author => !value.includes(author)));
+        setSuggestions(authors.filter(author => !currentAuthors.includes(author)));
         setIsLoading(false);
       } else {
         setSuggestions([]);
       }
     };
     fetchAuthors();
-  }, [debouncedQuery, value]);
+  }, [debouncedQuery, currentAuthors]);
   
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -49,15 +52,15 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
   }, []);
 
   const handleAddAuthor = (author: string) => {
-    if (!value.includes(author)) {
-      onChange([...value, author]);
+    if (!currentAuthors.includes(author)) {
+      onChange([...currentAuthors, author]);
     }
     setInputValue('');
     setSuggestions([]);
   };
 
   const handleRemoveAuthor = (authorToRemove: string) => {
-    onChange(value.filter((author) => author !== authorToRemove));
+    onChange(currentAuthors.filter((author) => author !== authorToRemove));
   };
 
   return (
@@ -96,7 +99,7 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
       )}
 
       <div className="mt-2 flex flex-wrap gap-2">
-        {value.map((author, index) => (
+        {currentAuthors.map((author, index) => (
           <Badge key={index} variant="secondary" className="flex items-center gap-2">
             {author}
             <button
