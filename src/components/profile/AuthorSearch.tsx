@@ -29,15 +29,14 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
       if (debouncedQuery.length > 2) {
         setIsLoading(true);
         const authors = await searchAuthors(debouncedQuery);
-        // Exclude authors that have already been selected
-        setSuggestions(authors.filter(author => !currentAuthors.includes(author)));
+        setSuggestions(authors);
         setIsLoading(false);
       } else {
         setSuggestions([]);
       }
     };
     fetchAuthors();
-  }, [debouncedQuery, currentAuthors]);
+  }, [debouncedQuery]);
   
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -62,6 +61,8 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
   const handleRemoveAuthor = (authorToRemove: string) => {
     onChange(currentAuthors.filter((author) => author !== authorToRemove));
   };
+  
+  const filteredSuggestions = suggestions.filter(author => !currentAuthors.includes(author));
 
   return (
     <div ref={containerRef} className="relative">
@@ -79,10 +80,10 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
         )}
       </div>
 
-      {isFocused && (suggestions.length > 0 || isLoading) && (
+      {isFocused && (filteredSuggestions.length > 0 || isLoading) && (
         <div className="absolute z-10 mt-1 w-full rounded-md border bg-card text-card-foreground shadow-lg">
           <ul className="max-h-60 overflow-y-auto">
-            {suggestions.map((author, index) => (
+            {filteredSuggestions.map((author, index) => (
               <li
                 key={index}
                 className="cursor-pointer px-4 py-2 hover:bg-accent"
@@ -91,7 +92,7 @@ export function AuthorSearch({ value, onChange }: AuthorSearchProps) {
                 {author}
               </li>
             ))}
-             {isLoading && suggestions.length === 0 && (
+             {isLoading && filteredSuggestions.length === 0 && (
                 <li className="px-4 py-2 text-muted-foreground">Loading...</li>
              )}
           </ul>
