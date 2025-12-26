@@ -61,9 +61,7 @@ export async function getRandomBooks(genres: string[], author?: string): Promise
 
     if (author) {
         queryParts.push(`inauthor:"${author}"`);
-    }
-
-    if (genres.length > 0) {
+    } else if (genres.length > 0) {
         // Pick one random genre from the list to get a better variety of books
         const randomGenre = genres[Math.floor(Math.random() * genres.length)];
         if(randomGenre) {
@@ -72,7 +70,7 @@ export async function getRandomBooks(genres: string[], author?: string): Promise
     }
 
     if(queryParts.length === 0) {
-      queryParts.push('subject:"fiction"'); // Fallback to a default genre
+      queryParts.push('subject:"fiction"'); // Fallback to a default genre if no author or genre is provided
     }
     
     const query = queryParts.join('+');
@@ -80,7 +78,7 @@ export async function getRandomBooks(genres: string[], author?: string): Promise
     // Fetch from a random starting point to get more variety.
     // Google Books API can be inconsistent with totalItems, so we'll pick a reasonable range.
     // Max startIndex is around 950-999 for many queries. Let's use a safe upper bound.
-    const randomStartIndex = Math.floor(Math.random() * 50);
+    const randomStartIndex = Math.floor(Math.random() * 200);
 
     try {
         const response = await fetch(

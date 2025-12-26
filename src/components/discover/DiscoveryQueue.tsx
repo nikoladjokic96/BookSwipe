@@ -70,10 +70,10 @@ const DiscoveryQueue = () => {
   }, [profile, seenBookIds, allGenres, books.length]);
 
   useEffect(() => {
-    if (profile && books.length === 0 && !isFetching.current && !isLoading) {
+    if (profile && books.length === 0 && !isFetching.current) {
       fetchRecommendations();
     }
-  }, [profile, books.length, isLoading, fetchRecommendations]);
+  }, [profile, books.length, fetchRecommendations]);
 
   const handleSwipe = (book: Book, direction: 'left' | 'right') => {
     if (direction === 'right') {
@@ -83,10 +83,19 @@ const DiscoveryQueue = () => {
     setBooks((prev) => prev.filter((b) => b.id !== book.id));
   };
   
+  useEffect(() => {
+    // If we are running out of books, fetch more.
+    if (profile && books.length < 5 && !isFetching.current) {
+      fetchRecommendations();
+    }
+  }, [books.length, profile, fetchRecommendations]);
+
   if (isLoading && books.length === 0) {
     return (
       <div className="relative mx-auto h-[calc(100vh-80px)] max-w-sm overflow-hidden p-4">
-        <Skeleton className="h-full w-full rounded-2xl" />
+        <div className="relative h-full w-full select-none rounded-lg bg-card shadow-lg">
+          <Skeleton className="h-full w-full" />
+        </div>
       </div>
     );
   }
